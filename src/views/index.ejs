@@ -1,0 +1,104 @@
+<%- include('partials/header') %>
+
+<main class="main-content">
+  <h1 class="sr-only"><%= isSearchPage ? 'Search Pokemon' : selectedType ? `${selectedType.charAt(0).toUpperCase()}${selectedType.slice(1)}-type Pokemon` : 'Pokemon' %></h1>
+
+  <div class="search-section">
+    <form action="/search" method="GET" class="search-form">
+      <div class="search-input-wrapper">
+        <label for="search-input" class="sr-only">Search Pokemon by name or ID</label>
+        <input
+          type="text"
+          id="search-input"
+          name="q"
+          placeholder="Search Pokemon by name or ID..."
+          value="<%= searchQuery %>"
+          class="search-input"
+        >
+        <button type="submit" class="search-btn" aria-label="Search">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="type-filter">
+      <span class="filter-label" id="type-filter-label">Filter by Type:</span>
+      <div class="type-buttons" role="group" aria-labelledby="type-filter-label">
+        <a href="/" class="type-btn <%= selectedType === '' ? 'active' : '' %>"<% if (selectedType === '') { %> aria-current="page"<% } %>>All</a>
+        <% types.forEach(type => { %>
+          <a href="/type/<%= type.name %>" class="type-btn type-<%= type.name %> <%= selectedType === type.name ? 'active' : '' %>"<% if (selectedType === type.name) { %> aria-current="page"<% } %>>
+            <%= type.displayName %>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+
+  <% if (isSearchPage && !searchQuery) { %>
+    <div class="search-results-info">
+      <p>Enter a Pokemon name or ID to search.</p>
+    </div>
+  <% } else if (searchQuery) { %>
+    <div class="search-results-info">
+      <p>Found <%= totalCount %> <%= totalCount === 1 ? 'result' : 'results' %> for "<%= searchQuery %>"</p>
+      <a href="/" class="clear-search">Clear search</a>
+    </div>
+  <% } %>
+
+  <% if (selectedType) { %>
+    <div class="search-results-info">
+      <p>Showing <%= totalCount %> <%= selectedType.charAt(0).toUpperCase() + selectedType.slice(1) %>-type Pokemon</p>
+      <a href="/" class="clear-search">Show all</a>
+    </div>
+  <% } %>
+
+  <div class="pokemon-grid">
+    <% if (pokemon && pokemon.length > 0) { %>
+      <% pokemon.forEach(poke => { %>
+        <a href="/pokemon/<%= poke.name %>?back=<%= encodeURIComponent(currentUrl || '/') %>" class="pokemon-card type-<%= poke.types[0] %>">
+          <div class="pokemon-id">#<%= String(poke.id).padStart(3, '0') %></div>
+          <div class="pokemon-image">
+            <img src="<%= poke.image || poke.sprite %>" alt="<%= poke.displayName %>" width="140" height="140" loading="lazy">
+          </div>
+          <h2 class="pokemon-name"><%= poke.displayName %></h2>
+          <div class="pokemon-types">
+            <% poke.types.forEach(type => { %>
+              <span class="type-badge type-<%= type %>"><%= type %></span>
+            <% }); %>
+          </div>
+        </a>
+      <% }); %>
+    <% } else { %>
+      <div class="no-results">
+        <p><%= searchQuery ? `No Pokemon found for "${searchQuery}"` : 'No Pokemon found' %></p>
+        <% if (searchQuery || selectedType) { %>
+          <a href="/" class="clear-search">Clear search</a>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+
+  <% if (totalPages > 1) { %>
+    <% const pageUrl = (p) => selectedType ? `/type/${encodeURIComponent(selectedType)}?page=${p}&limit=${limit}` : searchQuery ? `/search?q=${encodeURIComponent(searchQuery)}&page=${p}&limit=${limit}` : `/?page=${p}&limit=${limit}`; %>
+    <div class="pagination">
+      <% if (hasPrevPage) { %>
+        <a href="<%= pageUrl(currentPage - 1) %>" class="page-btn">
+          &laquo; Previous
+        </a>
+      <% } %>
+
+      <span class="page-info">Page <%= currentPage %> of <%= totalPages %></span>
+
+      <% if (hasNextPage) { %>
+        <a href="<%= pageUrl(currentPage + 1) %>" class="page-btn">
+          Next &raquo;
+        </a>
+      <% } %>
+    </div>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>
