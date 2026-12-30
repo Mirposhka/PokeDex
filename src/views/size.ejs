@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="size-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="tool-btn size-preset" data-names="joltik,pikachu,charizard,wailord">Tiny vs Giant</button>
+      <button type="button" class="tool-btn size-preset" data-names="bulbasaur,charmander,squirtle">Kanto Starters</button>
+      <button type="button" class="tool-btn size-preset" data-names="snorlax,gyarados,onix,wailord">Giants</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="size-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="size-title">Size Lineup</h1>
+        <p class="lab-subtitle">Sprites scaled proportionally to real height (meters) next to a 1.7 m trainer silhouette.</p>
+      </div>
+      <form id="size-form" class="size-form">
+        <label for="size-input" class="sr-only">Add Pokemon name or ID</label>
+        <input type="text" id="size-input" list="pokemon-names" class="search-input size-input" placeholder="Add Pokemon (up to 6)…">
+        <button type="submit" class="search-btn">Add</button>
+        <button type="button" class="tool-btn" id="size-clear">Clear</button>
+      </form>
+    </div>
+
+    <p class="size-error" id="size-error" role="alert" hidden></p>
+
+    <div class="size-stage-wrap">
+      <div class="size-ruler" id="size-ruler" aria-hidden="true"></div>
+      <div class="size-stage" id="size-stage" aria-live="polite">
+        <div class="size-unit size-trainer" data-height="1.7">
+          <svg class="trainer-svg" viewBox="0 0 60 170" aria-label="1.7 meter trainer silhouette">
+            <circle cx="30" cy="18" r="13"/>
+            <path d="M16 40c0-5 6-8 14-8s14 3 14 8l4 44h-9l-2 36v42h-6v-42h-2v42h-6v-42l-2-36h-9z"/>
+            <path d="M14 11h34c1-6-6-11-17-11S13 5 14 11z"/>
+          </svg>
+          <span class="size-label">Trainer</span>
+          <span class="size-height mono">1.7 m</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="size-chips" id="size-chips" aria-label="Active lineup"></div>
+    <noscript><p class="quiz-intro">Size Lineup needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/size.js" defer></script>
+  </div>
+</body>
+</html>

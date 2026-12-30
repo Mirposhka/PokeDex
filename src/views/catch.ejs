@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="catch-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="tool-btn catch-preset" data-mon="mewtwo">Mewtwo (Rate 3)</button>
+      <button type="button" class="tool-btn catch-preset" data-mon="beldum">Beldum (Rate 3)</button>
+      <button type="button" class="tool-btn catch-preset" data-mon="pikachu">Pikachu (Rate 190)</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="catch-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="catch-title">Catch Rate Calculator</h1>
+        <p class="lab-subtitle">Exact per-throw catch probability across 10 Pokeballs using HP%, status, turn, and environment.</p>
+      </div>
+      <form id="catch-form" class="size-form">
+        <label for="catch-input" class="sr-only">Target Pokemon</label>
+        <input type="text" id="catch-input" list="pokemon-names" class="search-input size-input" value="mewtwo" placeholder="Pokemon name or ID…">
+        <button type="submit" class="search-btn">Load</button>
+      </form>
+    </div>
+
+    <p class="size-error" id="catch-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="catch-header" id="catch-header" hidden></div>
+
+    <div class="catch-controls">
+      <label class="calc-field">
+        <span class="info-label">Remaining HP: <strong id="catch-hp-val" class="mono">100%</strong></span>
+        <input type="range" id="catch-hp" class="ev-range" min="1" max="100" value="100">
+      </label>
+
+      <label class="calc-field">
+        <span class="info-label">Status</span>
+        <select id="catch-status" class="flavor-select nuz-status-select">
+          <option value="1">None (1×)</option>
+          <option value="1.5">Paralyzed / Burn / Poison (1.5×)</option>
+          <option value="2.5">Sleep / Freeze (2.5×)</option>
+        </select>
+      </label>
+
+      <label class="calc-field">
+        <span class="info-label">Turn #</span>
+        <input type="number" id="catch-turn" class="search-input mono" min="1" max="40" value="1">
+      </label>
+
+      <div class="catch-checks">
+        <label class="calc-crit"><input type="checkbox" id="catch-dark"><span>Night / Cave</span></label>
+        <label class="calc-crit"><input type="checkbox" id="catch-water"><span>Surfing / Fishing</span></label>
+        <label class="calc-crit"><input type="checkbox" id="catch-owned"><span>Already Caught</span></label>
+      </div>
+    </div>
+
+    <div class="ball-odds-grid" id="catch-grid" aria-live="polite"></div>
+    <noscript><p class="quiz-intro">Catch Rate Calculator needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/catch.js" defer></script>
+  </div>
+</body>
+</html>

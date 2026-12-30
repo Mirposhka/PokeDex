@@ -1,0 +1,67 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="directory-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <span class="bst-badge mono"><%= totalCount %> entries</span>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="dir-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="dir-title"><%= dirTitle %></h1>
+        <p class="lab-subtitle"><%= dirSubtitle %></p>
+      </div>
+      <form action="<%= basePath %>" method="GET" class="size-form">
+        <label for="dir-q" class="sr-only">Search <%= dirTitle %></label>
+        <input type="text" id="dir-q" name="q" value="<%= searchQuery %>" class="search-input size-input" placeholder="Search <%= dirTitle.toLowerCase() %>…">
+        <button type="submit" class="search-btn">Search</button>
+      </form>
+    </div>
+
+    <% if (entries && entries.length) { %>
+      <div class="dir-grid">
+        <% entries.forEach(entry => { %>
+          <a href="<%= entry.href %>" class="dir-card">
+            <div class="dir-card-head">
+              <% if (entry.image) { %>
+                <img src="<%= entry.image %>" alt="<%= entry.displayName %>" width="40" height="40" class="lookup-item-img" loading="lazy">
+              <% } %>
+              <div>
+                <strong><%= entry.displayName %></strong>
+                <% if (entry.type) { %>
+                  <span class="type-badge type-<%= entry.type %>"><%= entry.type %></span>
+                <% } %>
+              </div>
+            </div>
+            <p class="dir-summary"><%= entry.summary %></p>
+            <% if (entry.badges && entry.badges.length) { %>
+              <div class="dir-badges">
+                <% entry.badges.forEach(b => { %>
+                  <span class="bst-badge mono"><%= b %></span>
+                <% }); %>
+              </div>
+            <% } %>
+          </a>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p class="lab-empty">No entries found<%= searchQuery ? ` for "${searchQuery}"` : '' %>.</p>
+    <% } %>
+
+    <% if (totalPages > 1) { %>
+      <div class="pagination">
+        <% if (hasPrevPage) { %>
+          <a href="<%= basePath %>?page=<%= currentPage - 1 %><%= searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : '' %>" class="page-btn">&laquo; Previous</a>
+        <% } %>
+        <span class="page-info">Page <%= currentPage %> of <%= totalPages %></span>
+        <% if (hasNextPage) { %>
+          <a href="<%= basePath %>?page=<%= currentPage + 1 %><%= searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : '' %>" class="page-btn">Next page &raquo;</a>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+</main>
+  </div>
+</body>
+</html>

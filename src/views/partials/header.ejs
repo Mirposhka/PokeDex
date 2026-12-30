@@ -3,25 +3,92 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#cc0022">
   <title><%= typeof pageTitle !== 'undefined' && pageTitle ? `${pageTitle} | Pokedex` : 'Pokedex' %></title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script>try{var t=localStorage.getItem('pokedex:theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/js/gameMath.js" defer></script>
+  <script src="/js/app.js" defer></script>
 </head>
 <body>
   <div class="pokedex-container">
     <header class="pokedex-header">
-      <div class="header-left">
-        <div class="big-light"></div>
-        <div class="small-lights">
-          <div class="small-light red"></div>
-          <div class="small-light yellow"></div>
-          <div class="small-light green"></div>
+      <div class="header-brand">
+        <span class="dex-lens" aria-hidden="true"></span>
+        <div class="dex-leds" aria-hidden="true">
+          <span class="dex-led dex-led-red"></span>
+          <span class="dex-led dex-led-yellow"></span>
+          <span class="dex-led dex-led-green"></span>
         </div>
+        <a href="/" class="logo-link">
+          <span class="logo">Pokedex</span>
+        </a>
       </div>
-      <a href="/" class="logo-link">
-        <span class="logo">Pokedex</span>
-      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="/" class="nav-link">Browse</a>
+        <a href="/team" class="nav-link">Team</a>
+        <a href="/types" class="nav-link">Types</a>
+        <a href="/trainer" class="nav-link">Trainer</a>
+        <details class="nav-more">
+          <summary class="nav-link nav-summary">Play &amp; Tools</summary>
+          <div class="nav-dropdown nav-dropdown-3col">
+            <div class="nav-group">
+              <span class="nav-group-label mono">Play</span>
+              <a href="/battle">3v3 &amp; Gyms</a>
+              <a href="/grid">3&times;3 Grid</a>
+              <a href="/packs">Booster Packs</a>
+              <a href="/pokedle">Pokedle</a>
+              <a href="/cries">Cry Soundboard</a>
+              <a href="/starter">Starter Quiz</a>
+              <a href="/safari">Safari Zone</a>
+              <a href="/duel">Stat Duel</a>
+              <a href="/quiz">Quiz &amp; Cry</a>
+            </div>
+            <div class="nav-group">
+              <span class="nav-group-label mono">Tools</span>
+              <a href="/natures">Nature &amp; Stats</a>
+              <a href="/speed">Speed Tiers</a>
+              <a href="/catch">Catch Rate</a>
+              <a href="/calc">Damage Calc</a>
+              <a href="/breed">Breeding</a>
+              <a href="/exp">EXP Curves</a>
+              <a href="/tierlist">Tier List</a>
+              <a href="/nuzlocke">Nuzlocke</a>
+              <a href="/hunt">Shiny Hunt</a>
+              <a href="/size">Size Lineup</a>
+            </div>
+            <div class="nav-group">
+              <span class="nav-group-label mono">Dex</span>
+              <a href="/moves">Move Dex</a>
+              <a href="/abilities">Ability Dex</a>
+              <a href="/items">Item Dex</a>
+              <a href="/berries">Berry Dex</a>
+              <a href="/locations">Locations</a>
+            </div>
+          </div>
+        </details>
+        <button type="button" id="theme-toggle" class="nav-link nav-theme-btn" aria-pressed="false" hidden>
+          <span>Dark</span>
+        </button>
+        <button type="button" id="jump-open" class="nav-link nav-jump-btn" aria-label="Open jump palette (Ctrl+K)" hidden>
+          <span class="mono">⌘K</span>
+        </button>
+      </nav>
     </header>
+
+    <dialog id="jump-palette" class="quick-view jump-palette" aria-label="Quick jump">
+      <div class="jump-box">
+        <div class="jump-head">
+          <label for="jump-input" class="sr-only">Jump to any page, region, type, Pokemon, move, or ability</label>
+          <input type="text" id="jump-input" class="jump-input" autocomplete="off" placeholder="Jump to Pokemon, move, ability, region, or tool…">
+          <kbd class="jump-esc mono">ESC</kbd>
+        </div>
+        <div class="jump-list" id="jump-list" role="listbox"></div>
+      </div>
+    </dialog>
+    <div id="dex-toast" class="dex-toast mono" role="status" aria-live="polite" hidden></div>

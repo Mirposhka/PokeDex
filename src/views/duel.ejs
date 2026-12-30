@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="duel-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="lab-mode-tabs" role="tablist" aria-label="Duel mode">
+      <button type="button" class="lab-tab duel-mode-btn is-active" role="tab" aria-selected="true" data-mode="streak">Endless Streak</button>
+      <button type="button" class="lab-tab duel-mode-btn" role="tab" aria-selected="false" data-mode="blitz">60s Blitz</button>
+    </div>
+    <p class="quiz-score mono" id="duel-score" aria-live="polite">Streak: 0 · Best: 0</p>
+  </div>
+
+  <section class="duel-card" aria-labelledby="duel-title">
+    <h1 class="quiz-title" id="duel-title">Stat Duel</h1>
+    <p class="quiz-intro">Which Pokemon has the higher <strong id="duel-stat" class="duel-stat-pill">…</strong>?</p>
+
+    <div class="duel-arena">
+      <button type="button" class="duel-fighter" id="duel-left" data-side="left" disabled>
+        <span class="mono duel-id" id="duel-left-id"></span>
+        <img id="duel-left-img" width="180" height="180" alt="">
+        <strong class="duel-name" id="duel-left-name">Loading…</strong>
+        <span class="duel-types" id="duel-left-types"></span>
+        <span class="duel-val mono" id="duel-left-val">?</span>
+      </button>
+
+      <span class="duel-vs mono" aria-hidden="true">VS</span>
+
+      <button type="button" class="duel-fighter" id="duel-right" data-side="right" disabled>
+        <span class="mono duel-id" id="duel-right-id"></span>
+        <img id="duel-right-img" width="180" height="180" alt="">
+        <strong class="duel-name" id="duel-right-name">Loading…</strong>
+        <span class="duel-types" id="duel-right-types"></span>
+        <span class="duel-val mono" id="duel-right-val">?</span>
+      </button>
+    </div>
+
+    <p class="quiz-feedback" id="duel-feedback" aria-live="polite">Pick a challenger.</p>
+    <div class="quiz-actions">
+      <button type="button" class="page-btn" id="duel-next" hidden>Next Duel &rarr;</button>
+    </div>
+    <noscript><p class="quiz-intro">Stat Duel needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/duel.js" defer></script>
+  </div>
+</body>
+</html>

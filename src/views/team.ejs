@@ -1,0 +1,81 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="team-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <select id="team-theme" class="flavor-select" aria-label="Random draft theme">
+        <option value="any">Theme: Any Random</option>
+        <option value="mono-type">Theme: Mono-Type</option>
+        <option value="mono-region">Theme: Mono-Region</option>
+        <option value="mono-color">Theme: Mono-Color</option>
+        <option value="little-cup">Theme: Little Cup (BST ≤ 360)</option>
+      </select>
+      <button type="button" class="tool-btn" id="team-random">Draft Team</button>
+      <a href="/battle?useTeam=1" class="page-btn" id="team-battle-link">Battle Squad</a>
+      <button type="button" class="tool-btn" id="team-showdown">Showdown</button>
+      <button type="button" class="tool-btn" id="team-share">Copy Share Link</button>
+      <button type="button" class="tool-btn" id="team-clear-all">Clear</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="team-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="team-title">Team Builder</h1>
+        <p class="lab-subtitle">Build a 6-Pokemon squad, inspect stat balance, defensive weaknesses, and STAB offensive coverage.</p>
+      </div>
+      <form id="team-form" class="size-form team-form" role="search">
+        <label for="team-input" class="sr-only">Add Pokemon name or ID</label>
+        <div class="team-combo">
+          <input
+            type="text"
+            id="team-input"
+            class="search-input team-search-input"
+            placeholder="Search Pokemon by name or #ID…"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="team-suggest"
+          >
+          <button type="button" id="team-input-clear" class="team-input-clear" aria-label="Clear search" hidden>&times;</button>
+          <div id="team-suggest" class="team-suggest" role="listbox" aria-label="Pokemon suggestions" hidden></div>
+        </div>
+        <button type="submit" class="search-btn">Add</button>
+      </form>
+    </div>
+
+    <p class="size-error" id="team-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="team-slots" id="team-slots" aria-label="Team slots"></div>
+  </section>
+
+  <section class="lab-panel" id="team-report" aria-labelledby="report-title" hidden>
+    <h2 class="matrix-title" id="report-title">Squad Analysis</h2>
+    <div class="pokemon-info-grid team-kpis" id="team-kpis"></div>
+    <div class="lab-results" id="team-breakdown"></div>
+  </section>
+
+  <dialog id="showdown-dialog" class="quick-view" aria-labelledby="showdown-title">
+    <div class="quick-view-content">
+      <div class="quick-view-topbar">
+        <h2 id="showdown-title">Showdown Import / Export</h2>
+        <button type="button" class="quick-view-close" id="showdown-close" aria-label="Close">&times;</button>
+      </div>
+      <p class="lab-subtitle">Copy your team in Showdown format, or paste a Showdown team below and click Import.</p>
+      <textarea id="showdown-text" class="showdown-area mono" rows="12" placeholder="Garchomp @ Rocky Helmet&#10;Ability: Rough Skin&#10;Jolly Nature&#10;- Earthquake"></textarea>
+      <div class="quiz-actions">
+        <button type="button" class="tool-btn" id="showdown-copy">Copy Export</button>
+        <button type="button" class="search-btn" id="showdown-import">Import Team</button>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><p class="quiz-intro">Team Builder needs JavaScript enabled.</p></noscript>
+</main>
+<script src="/js/team.js" defer></script>
+  </div>
+</body>
+</html>

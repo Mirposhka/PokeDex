@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="exp-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <form id="exp-mon-form" class="size-form">
+      <label for="exp-mon-input" class="sr-only">Lookup Pokemon growth rate</label>
+      <input type="text" id="exp-mon-input" list="pokemon-names" class="search-input size-input" placeholder="Lookup Pokemon's rate…">
+      <button type="submit" class="search-btn">Match</button>
+    </form>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="exp-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="exp-title">Growth Rate &amp; EXP Curves</h1>
+        <p class="lab-subtitle" id="exp-sub">Compare all 6 canonical EXP curves from Level 1 to 100 and compute exact EXP needed between any two levels.</p>
+      </div>
+    </div>
+
+    <div class="exp-rate-tabs" id="exp-rate-tabs" role="tablist" aria-label="Growth rate"></div>
+
+    <div class="exp-chart-wrap" id="exp-chart"></div>
+
+    <div class="exp-calc-bar">
+      <label class="calc-field">
+        <span class="info-label">From Level</span>
+        <input type="number" id="exp-from" class="search-input mono" min="1" max="99" value="1">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">To Level</span>
+        <input type="number" id="exp-to" class="search-input mono" min="2" max="100" value="50">
+      </label>
+      <div class="info-item exp-need-box">
+        <span class="info-label">EXP Needed</span>
+        <span class="info-value mono" id="exp-needed">—</span>
+      </div>
+      <div class="info-item exp-need-box">
+        <span class="info-label">Total at Lv.100</span>
+        <span class="info-value mono" id="exp-total">—</span>
+      </div>
+    </div>
+
+    <noscript><p class="quiz-intro">EXP Curve Explorer needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/exp.js" defer></script>
+  </div>
+</body>
+</html>

@@ -1,79 +1,384 @@
 <%- include('partials/header') %>
 
+<%
+  const bst = (pokemon.stats || []).reduce((sum, s) => sum + Number(s.value || 0), 0);
+  const statTier = (v) => v >= 130 ? 'elite' : v >= 100 ? 'high' : v >= 70 ? 'mid' : v >= 50 ? 'fair' : 'low';
+  const toSlug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+%>
 <main class="main-content">
-  <a href="<%= backUrl %>" class="back-btn">&larr; Back to Pokedex</a>
+  <div class="detail-topbar">
+    <a href="<%= backUrl %>" class="tool-btn back-btn">&larr; Back to Pokedex</a>
+    <nav class="detail-quick-nav" aria-label="Previous and next Pokemon">
+      <% if (pokemon.id > 1) { %>
+        <a href="/pokemon/<%= pokemon.id - 1 %>?back=<%= encodeURIComponent(backUrl) %>" class="tool-btn" id="detail-prev" rel="prev">&larr; #<%= String(pokemon.id - 1).padStart(3, '0') %></a>
+      <% } %>
+      <a href="/pokemon/<%= pokemon.id + 1 %>?back=<%= encodeURIComponent(backUrl) %>" class="tool-btn" id="detail-next" rel="next">#<%= String(pokemon.id + 1).padStart(3, '0') %> &rarr;</a>
+    </nav>
+  </div>
 
-  <div class="pokemon-detail type-<%= pokemon.types[0] %>">
-    <div class="pokemon-detail-header">
+  <article class="pokemon-detail type-<%= pokemon.types[0] %>">
+    <div class="pokemon-detail-header color-<%= pokemon.color %>"<% if (pokemon.types[1]) { %> style="--type-bg-2: var(--type-<%= pokemon.types[1] %>)"<% } %>>
       <div class="pokemon-detail-id">#<%= String(pokemon.id).padStart(3, '0') %></div>
       <h1 class="pokemon-detail-name"><%= pokemon.displayName %></h1>
       <p class="pokemon-genus"><%= pokemon.genus %></p>
+      <div class="pokemon-types-detail">
+        <% pokemon.types.forEach(type => { %>
+          <a href="/type/<%= type %>" class="type-badge type-<%= type %>"><%= type %></a>
+        <% }); %>
+      </div>
+      <% if (pokemon.varieties && pokemon.varieties.length > 1) { %>
+        <div class="variety-switcher" role="navigation" aria-label="Alternate forms and varieties">
+          <% pokemon.varieties.forEach(v => { %>
+            <a href="/pokemon/<%= encodeURIComponent(v.name) %>?back=<%= encodeURIComponent(backUrl) %>" class="variety-pill<%= v.name === pokemon.name ? ' is-active' : '' %>"<% if (v.name === pokemon.name) { %> aria-current="page"<% } %>><%= v.displayName %></a>
+          <% }); %>
+        </div>
+      <% } %>
     </div>
 
     <div class="pokemon-detail-content">
       <div class="pokemon-detail-left">
-        <div class="pokemon-detail-image">
-          <img src="<%= pokemon.image || pokemon.sprite %>" alt="<%= pokemon.displayName %>" width="280" height="280">
+        <div class="specimen-stage" id="specimen-stage"<% if (pokemon.cryUrl) { %> data-cry-url="<%= pokemon.cryUrl %>" title="Click artwork to play cry"<% } %>>
+          <div class="pokemon-detail-image">
+            <img id="pokemon-img" src="<%= pokemon.image || pokemon.sprite %>" alt="<%= pokemon.displayName %>" width="280" height="280">
+          </div>
+          <% if (pokemon.cryUrl) { %>
+            <span class="stage-tap-hint mono" aria-hidden="true">&#9835; Tap for cry</span>
+          <% } %>
         </div>
 
-        <div class="pokemon-types-detail">
-          <% pokemon.types.forEach(type => { %>
-            <span class="type-badge type-<%= type %>"><%= type %></span>
-          <% }); %>
+        <% if (pokemon.media && pokemon.media.length > 1) { %>
+          <div class="media-switcher" role="group" aria-label="Pokemon artwork">
+            <% pokemon.media.forEach(m => { %>
+              <button type="button" class="media-btn" data-mode="<%= m.mode %>" data-src="<%= m.src %>" data-pixelated="<%= m.mode === 'sprite' || m.mode === 'animated' || m.mode === 'shiny' %>" aria-pressed="false" hidden><%= m.label.replace(/^✨\s*/, '') %></button>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <div class="detail-actions">
+          <% if (pokemon.cryUrl) { %>
+            <button type="button" class="tool-btn cry-btn" data-cry-url="<%= pokemon.cryUrl %>" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span>Cry</span>
+            </button>
+          <% } %>
+          <button type="button" id="caught-toggle" class="tool-btn" data-name="<%= pokemon.name %>" aria-pressed="false" hidden>Mark Caught</button>
+          <button type="button" id="fav-toggle" class="tool-btn" data-name="<%= pokemon.name %>" aria-pressed="false" hidden>Favorite</button>
+          <button type="button" id="team-toggle" class="tool-btn" data-name="<%= pokemon.name %>" aria-pressed="false" hidden>Add to Team</button>
+          <button type="button" id="compare-toggle" class="tool-btn compare-toggle" data-name="<%= pokemon.name %>" aria-pressed="false" hidden>Compare</button>
         </div>
+
+        <nav class="detail-lab-links" aria-label="Open <%= pokemon.displayName %> in tools">
+          <a href="/natures?mon=<%= encodeURIComponent(pokemon.name) %>" class="move-chip lookup-link">IV/EV Lab</a>
+          <a href="/speed?mon=<%= encodeURIComponent(pokemon.name) %>" class="move-chip lookup-link">Speed Tiers</a>
+          <a href="/catch?mon=<%= encodeURIComponent(pokemon.name) %>" class="move-chip lookup-link">Catch Odds</a>
+          <a href="/calc?mon=<%= encodeURIComponent(pokemon.name) %>" class="move-chip lookup-link">Damage Calc</a>
+          <a href="/hunt?mon=<%= encodeURIComponent(pokemon.name) %>" class="move-chip lookup-link">Shiny Hunt</a>
+          <a href="/size?mon=<%= encodeURIComponent(pokemon.name) %>" class="move-chip lookup-link">Size Lineup</a>
+        </nav>
       </div>
 
       <div class="pokemon-detail-right">
         <div class="pokemon-description">
-          <h2>Description</h2>
-          <p><%= pokemon.description %></p>
+          <div class="section-head">
+            <h2>Field Entry</h2>
+            <% if (pokemon.flavorTexts && pokemon.flavorTexts.length > 1) { %>
+              <div class="flavor-picker">
+                <label class="flavor-label sr-only" for="flavor-version">Version</label>
+                <select id="flavor-version" class="flavor-select">
+                  <% pokemon.flavorTexts.forEach((f, i) => { %>
+                    <option value="<%= i %>" <%= f.text === pokemon.description ? 'selected' : '' %>><%= f.version %></option>
+                  <% }); %>
+                </select>
+              </div>
+            <% } %>
+          </div>
+          <p id="flavor-text"><%= pokemon.description %></p>
         </div>
 
         <div class="pokemon-info-grid">
           <div class="info-item">
             <span class="info-label">Height</span>
-            <span class="info-value"><%= pokemon.height %> m</span>
+            <span class="info-value mono"><%= pokemon.height %> m</span>
           </div>
           <div class="info-item">
             <span class="info-label">Weight</span>
-            <span class="info-value"><%= pokemon.weight %> kg</span>
+            <span class="info-value mono"><%= pokemon.weight %> kg</span>
           </div>
           <div class="info-item">
-            <span class="info-label">Capture Rate</span>
-            <span class="info-value"><%= pokemon.captureRate %></span>
+            <span class="info-label">Capture</span>
+            <span class="info-value mono"><%= pokemon.captureRate %></span>
           </div>
           <div class="info-item">
-            <span class="info-label">Base Happiness</span>
-            <span class="info-value"><%= pokemon.baseHappiness %></span>
+            <span class="info-label">Happiness</span>
+            <span class="info-value mono"><%= pokemon.baseHappiness %></span>
           </div>
+          <% if (pokemon.generation) { %>
+            <div class="info-item">
+              <span class="info-label">Generation</span>
+              <span class="info-value"><%= pokemon.generation %></span>
+            </div>
+          <% } %>
+          <% if (pokemon.color) { %>
+            <div class="info-item">
+              <span class="info-label">Color</span>
+              <a href="/color/<%= encodeURIComponent(toSlug(pokemon.color)) %>" class="info-value clear-search"><%= pokemon.color.charAt(0).toUpperCase() + pokemon.color.slice(1) %></a>
+            </div>
+          <% } %>
+          <% if (pokemon.habitat) { %>
+            <div class="info-item">
+              <span class="info-label">Habitat</span>
+              <a href="/habitat/<%= encodeURIComponent(toSlug(pokemon.habitat)) %>" class="info-value clear-search"><%= pokemon.habitat %></a>
+            </div>
+          <% } %>
+          <% if (pokemon.growthRate) { %>
+            <div class="info-item">
+              <span class="info-label">Growth Rate</span>
+              <a href="/exp?rate=<%= encodeURIComponent(pokemon.growthRate.name) %>" class="info-value clear-search"><%= pokemon.growthRate.displayName %></a>
+            </div>
+          <% } %>
         </div>
 
         <div class="pokemon-abilities">
           <h2>Abilities</h2>
           <div class="abilities-list">
             <% pokemon.abilities.forEach(ability => { %>
-              <span class="ability-badge <%= ability.isHidden ? 'hidden-ability' : '' %>">
+              <a href="/ability/<%= encodeURIComponent(toSlug(ability.name)) %>" class="ability-badge ability-link <%= ability.isHidden ? 'hidden-ability' : '' %>">
                 <%= ability.name %><%= ability.isHidden ? ' (Hidden)' : '' %>
-              </span>
+              </a>
             <% }); %>
           </div>
         </div>
 
-        <div class="pokemon-stats">
-          <h2>Base Stats</h2>
-          <% pokemon.stats.forEach(stat => { %>
-            <div class="stat-row">
-              <span class="stat-name"><%= stat.name %></span>
-              <div class="stat-bar-container">
-                <div class="stat-bar" role="meter" aria-label="<%= stat.name %>" aria-valuemin="0" aria-valuemax="255" aria-valuenow="<%= stat.value %>" style="width: <%= Math.min(stat.value / 255 * 100, 100) %>%"></div>
-              </div>
-              <span class="stat-value"><%= stat.value %></span>
+        <% if ((pokemon.eggGroups && pokemon.eggGroups.length) || pokemon.genderRatio || pokemon.hatchSteps) { %>
+          <div class="pokemon-abilities">
+            <h2>Breeding</h2>
+            <div class="abilities-list">
+              <% (pokemon.eggGroups || []).forEach(g => { %>
+                <a href="/egg/<%= encodeURIComponent(g.name) %>" class="ability-badge ability-link">Egg: <%= g.displayName %></a>
+              <% }); %>
+              <% if (pokemon.genderRatio) { %>
+                <span class="ability-badge"><%= pokemon.genderRatio %></span>
+              <% } %>
+              <% if (pokemon.hatchSteps) { %>
+                <span class="ability-badge mono"><%= pokemon.hatchSteps.toLocaleString() %> steps</span>
+              <% } %>
             </div>
-          <% }); %>
+          </div>
+        <% } %>
+
+        <div class="pokemon-stats">
+          <div class="section-head">
+            <h2>Base Stats</h2>
+            <div class="stat-head-controls">
+              <div class="lab-mode-tabs stat-mode-tabs" id="stat-mode-tabs" role="group" aria-label="Stat level preview" hidden>
+                <button type="button" class="lab-tab stat-mode-btn is-active" data-stat-mode="base" aria-pressed="true">Base</button>
+                <button type="button" class="lab-tab stat-mode-btn" data-stat-mode="lv50" aria-pressed="false">Lv.50</button>
+                <button type="button" class="lab-tab stat-mode-btn" data-stat-mode="lv100" aria-pressed="false">Lv.100 Max</button>
+              </div>
+              <span class="bst-badge mono" id="bst-badge" data-bst="<%= bst %>">BST <%= bst %></span>
+            </div>
+          </div>
+          <div class="stats-layout">
+            <div class="stats-bars">
+              <% pokemon.stats.forEach(stat => { %>
+                <div class="stat-row" data-stat-name="<%= stat.name %>" data-base="<%= stat.value %>">
+                  <span class="stat-name"><%= stat.name %></span>
+                  <div class="stat-bar-container">
+                    <div class="stat-bar stat-<%= statTier(stat.value) %>" role="meter" aria-label="<%= stat.name %>" aria-valuemin="0" aria-valuemax="255" aria-valuenow="<%= stat.value %>" style="width: <%= Math.min(stat.value / 255 * 100, 100) %>%"></div>
+                  </div>
+                  <span class="stat-value mono"><%= stat.value %></span>
+                </div>
+              <% }); %>
+            </div>
+            <div id="stat-radar" class="stat-radar" data-stats="<%= JSON.stringify(pokemon.stats || []) %>"></div>
+          </div>
         </div>
+
+        <% if (pokemon.weaknesses && (pokemon.weaknesses.weak.length || pokemon.weaknesses.resist.length || pokemon.weaknesses.immune.length)) { %>
+          <div class="matchups-grid">
+            <% if (pokemon.weaknesses.weak.length) { %>
+              <div class="pokemon-matchups">
+                <h2>Weak Against</h2>
+                <div class="abilities-list">
+                  <% pokemon.weaknesses.weak.forEach(w => { %>
+                    <a href="/type/<%= w.type %>" class="type-badge type-<%= w.type %><%= w.multiplier >= 4 ? ' mult-extreme' : '' %>"><%= w.type %> <span class="mono">×<%= w.multiplier %></span></a>
+                  <% }); %>
+                </div>
+              </div>
+            <% } %>
+            <% if (pokemon.weaknesses.resist.length) { %>
+              <div class="pokemon-matchups">
+                <h2>Resistant To</h2>
+                <div class="abilities-list">
+                  <% pokemon.weaknesses.resist.forEach(w => { %>
+                    <a href="/type/<%= w.type %>" class="type-badge type-<%= w.type %>"><%= w.type %> <span class="mono">×<%= w.multiplier %></span></a>
+                  <% }); %>
+                </div>
+              </div>
+            <% } %>
+            <% if (pokemon.weaknesses.immune.length) { %>
+              <div class="pokemon-matchups">
+                <h2>Immune To</h2>
+                <div class="abilities-list">
+                  <% pokemon.weaknesses.immune.forEach(w => { %>
+                    <a href="/type/<%= w.type %>" class="type-badge type-<%= w.type %>"><%= w.type %> <span class="mono">×0</span></a>
+                  <% }); %>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
       </div>
     </div>
-  </div>
-</main>
 
-<%- include('partials/footer') %>
+    <% if (pokemon.evolutionChain && pokemon.evolutionChain.length > 1) { %>
+      <section class="evolution-section">
+        <h2>Evolution Line</h2>
+        <% [...new Set(pokemon.evolutionChain.map(s => s.depth))].forEach((depth, rowIdx) => { %>
+          <% if (rowIdx > 0) { %><div class="evo-arrow" aria-hidden="true">&darr;</div><% } %>
+          <div class="evo-row">
+            <% pokemon.evolutionChain.filter(s => s.depth === depth).forEach(stage => { %>
+              <div class="evo-stage<%= stage.name === pokemon.name ? ' current' : '' %>">
+                <a class="evo-stage-link" href="/pokemon/<%= stage.name %>?back=<%= encodeURIComponent(backUrl) %>">
+                  <img src="<%= stage.image %>" alt="<%= stage.displayName %>" width="96" height="96" loading="lazy">
+                  <span class="evo-name"><%= stage.displayName %></span>
+                </a>
+                <% if (stage.conditionItem) { %>
+                  <a class="evo-item-link mono" href="/item/<%= encodeURIComponent(stage.conditionItem) %>"><%= stage.condition %></a>
+                <% } else if (stage.condition) { %>
+                  <small class="mono"><%= stage.condition %></small>
+                <% } %>
+              </div>
+            <% }); %>
+          </div>
+        <% }); %>
+      </section>
+    <% } %>
+
+    <% if (pokemon.spriteHistory && pokemon.spriteHistory.length > 1) { %>
+      <section class="moves-section">
+        <details class="moves-details">
+          <summary class="moves-summary">
+            <span>Sprite History Across Generations</span>
+            <span class="bst-badge mono"><%= pokemon.spriteHistory.length %></span>
+          </summary>
+          <div class="history-toolbar">
+            <label class="calc-crit">
+              <input type="checkbox" id="history-shiny-toggle">
+              <span>Show Shiny Sprites</span>
+            </label>
+          </div>
+          <div class="history-grid" id="history-grid">
+            <% pokemon.spriteHistory.forEach(s => { %>
+              <figure class="history-card">
+                <img src="<%= s.src %>" data-normal="<%= s.src %>" data-shiny="<%= s.shinySrc || s.src %>" alt="<%= pokemon.displayName %> (<%= s.label %>)" width="80" height="80" loading="lazy">
+                <figcaption class="mono"><%= s.label %></figcaption>
+              </figure>
+            <% }); %>
+          </div>
+        </details>
+      </section>
+    <% } %>
+
+    <section class="moves-section">
+      <details class="moves-details">
+        <summary class="moves-summary">
+          <span>Where to Catch (Wild Encounters)</span>
+          <span class="bst-badge mono"><%= (pokemon.encounters || []).length %></span>
+        </summary>
+        <% if (pokemon.encounters && pokemon.encounters.length) { %>
+          <div class="encounter-list">
+            <% pokemon.encounters.forEach(enc => { %>
+              <div class="encounter-row">
+                <strong class="enc-area"><%= enc.area %></strong>
+                <span class="mono enc-lv"><%= enc.minLevel !== null ? (enc.minLevel === enc.maxLevel ? `Lv.${enc.minLevel}` : `Lv.${enc.minLevel}–${enc.maxLevel}`) : '—' %></span>
+                <span class="enc-methods"><%= enc.methods.join(', ') %></span>
+                <span class="enc-games"><%= enc.games.slice(0, 6).join(', ') %><%= enc.games.length > 6 ? ` +${enc.games.length - 6}` : '' %></span>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="lookup-effect enc-empty">Not found in the wild — obtain via evolution, trade, starter, or special event.</p>
+        <% } %>
+      </details>
+    </section>
+
+    <section class="moves-section" id="pokemon-notes-section" data-name="<%= pokemon.name %>" hidden>
+      <details class="moves-details" open>
+        <summary class="moves-summary">
+          <span>Personal Notes &amp; Tags</span>
+          <span class="bst-badge mono" id="notes-status">Local</span>
+        </summary>
+        <div class="notes-tags" id="notes-tags" role="group" aria-label="Quick tags">
+          <% ['Competitive', 'Shiny Target', 'Story Team', 'Breeder', 'Trade'].forEach(tag => { %>
+            <button type="button" class="tool-btn note-tag-btn" data-tag="<%= tag %>" aria-pressed="false"><%= tag %></button>
+          <% }); %>
+        </div>
+        <label for="pokemon-note-input" class="sr-only">Personal note for <%= pokemon.displayName %></label>
+        <textarea id="pokemon-note-input" class="showdown-area notes-input" rows="3" placeholder="Save builds, IV goals, nicknames, or team notes for <%= pokemon.displayName %>…"></textarea>
+        <div class="notes-actions">
+          <button type="button" class="search-btn" id="note-save-btn">Save Note</button>
+          <button type="button" class="tool-btn" id="note-clear-btn">Clear</button>
+        </div>
+      </details>
+    </section>
+
+    <% const extra = pokemon.extraMoves || { machine: [], egg: [], tutor: [] }; %>
+    <% const totalMoveCount = (pokemon.moves || []).length + extra.machine.length + extra.egg.length + extra.tutor.length; %>
+    <% if (totalMoveCount > 0) { %>
+      <section class="moves-section">
+        <details class="moves-details">
+          <summary class="moves-summary">
+            <span>Full Learnset (Level-Up · TM/HM · Egg · Tutor)</span>
+            <span class="bst-badge mono"><%= totalMoveCount %></span>
+          </summary>
+          <div class="learnset-controls">
+            <div class="lab-mode-tabs" role="tablist" aria-label="Move learn method">
+              <button type="button" class="lab-tab learn-tab is-active" role="tab" aria-selected="true" data-method="levelup">Level-Up (<%= (pokemon.moves || []).length %>)</button>
+              <button type="button" class="lab-tab learn-tab" role="tab" aria-selected="false" data-method="machine">TM / HM (<%= extra.machine.length %>)</button>
+              <button type="button" class="lab-tab learn-tab" role="tab" aria-selected="false" data-method="egg">Egg (<%= extra.egg.length %>)</button>
+              <button type="button" class="lab-tab learn-tab" role="tab" aria-selected="false" data-method="tutor">Tutor (<%= extra.tutor.length %>)</button>
+            </div>
+            <div class="moves-filter-wrap">
+              <label for="moves-filter" class="sr-only">Filter moves</label>
+              <input type="text" id="moves-filter" class="search-input moves-filter" placeholder="Filter moves...">
+            </div>
+          </div>
+
+          <div class="moves-list learnset-panel" id="moves-list" data-method="levelup">
+            <% (pokemon.moves || []).forEach(m => { %>
+              <a href="/move/<%= encodeURIComponent(toSlug(m.name)) %>" class="move-chip lookup-link" data-move="<%= m.name.toLowerCase() %>"><span class="move-lv mono">Lv.<%= m.level %></span> <%= m.name %></a>
+            <% }); %>
+          </div>
+          <div class="moves-list learnset-panel" data-method="machine" hidden>
+            <% extra.machine.forEach(m => { %>
+              <a href="/move/<%= encodeURIComponent(m.slug) %>" class="move-chip lookup-link" data-move="<%= m.name.toLowerCase() %>"><%= m.name %></a>
+            <% }); %>
+          </div>
+          <div class="moves-list learnset-panel" data-method="egg" hidden>
+            <% extra.egg.forEach(m => { %>
+              <a href="/move/<%= encodeURIComponent(m.slug) %>" class="move-chip lookup-link" data-move="<%= m.name.toLowerCase() %>"><%= m.name %></a>
+            <% }); %>
+          </div>
+          <div class="moves-list learnset-panel" data-method="tutor" hidden>
+            <% extra.tutor.forEach(m => { %>
+              <a href="/move/<%= encodeURIComponent(m.slug) %>" class="move-chip lookup-link" data-move="<%= m.name.toLowerCase() %>"><%= m.name %></a>
+            <% }); %>
+          </div>
+        </details>
+      </section>
+    <% } %>
+  </article>
+
+  <nav class="pokemon-nav" aria-label="Previous and next Pokemon">
+    <% if (pokemon.id > 1) { %>
+      <a href="/pokemon/<%= pokemon.id - 1 %>?back=<%= encodeURIComponent(backUrl) %>" class="page-btn">&larr; Previous Pokemon</a>
+    <% } %>
+    <a href="/pokemon/<%= pokemon.id + 1 %>?back=<%= encodeURIComponent(backUrl) %>" class="page-btn next-btn">Next Pokemon &rarr;</a>
+  </nav>
+
+  <script type="application/json" id="flavor-data"><%- JSON.stringify(pokemon.flavorTexts || []).replace(/<\//g, '<\\/') %></script>
+</main>
+  </div>
+</body>
+</html>

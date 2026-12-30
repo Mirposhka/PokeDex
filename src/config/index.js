@@ -21,7 +21,7 @@ export const config = {
 
   // Pagination settings
   pagination: {
-    defaultLimit: intInRange(process.env.DEFAULT_PAGE_LIMIT, 12, 1, 24),
+    defaultLimit: intInRange(process.env.DEFAULT_PAGE_LIMIT, 20, 1, 100),
     maxSearchLimit: intInRange(process.env.MAX_SEARCH_LIMIT, 10000, 1, 100000)
   }
 };

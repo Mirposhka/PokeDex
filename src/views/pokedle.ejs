@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="pokedle-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="tool-btn" id="pokedle-mode-btn">Practice Random</button>
+      <span class="quiz-score mono" id="pokedle-date"></span>
+    </div>
+  </div>
+
+  <section class="lab-panel pokedle-panel" aria-labelledby="pokedle-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="pokedle-title">Pokedle</h1>
+        <p class="lab-subtitle" id="pokedle-subtitle">Guess the daily mystery Pokemon using type, generation, color, size, and BST clues.</p>
+      </div>
+      <span class="bst-badge mono" id="pokedle-guesses">0 / 8</span>
+    </div>
+
+    <form id="pokedle-form" class="pokedle-form">
+      <label for="pokedle-input" class="sr-only">Guess a Pokemon name or ID</label>
+      <input type="text" id="pokedle-input" list="pokemon-names" class="search-input" autocomplete="off" placeholder="Enter Pokemon name or #ID…">
+      <button type="submit" id="pokedle-submit" class="search-btn">Guess</button>
+      <button type="button" id="pokedle-giveup" class="tool-btn">Give up</button>
+    </form>
+
+    <p class="size-error" id="pokedle-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="pokedle-reveal" id="pokedle-reveal" hidden></div>
+
+    <div class="pokedle-legend" aria-label="Color legend">
+      <span class="pd-chip is-exact">Exact</span>
+      <span class="pd-chip is-partial">Swapped Type</span>
+      <span class="pd-chip is-miss">No Match</span>
+      <span class="pd-chip mono">&uarr; Higher / &darr; Lower</span>
+    </div>
+
+    <div class="matrix-scroll">
+      <table class="pokedle-table" id="pokedle-table">
+        <thead>
+          <tr>
+            <th>Pokemon</th>
+            <th>Type 1</th>
+            <th>Type 2</th>
+            <th>Gen</th>
+            <th>Color</th>
+            <th>Height</th>
+            <th>Weight</th>
+            <th>BST</th>
+          </tr>
+        </thead>
+        <tbody id="pokedle-body"></tbody>
+      </table>
+    </div>
+    <noscript><p class="quiz-intro">Pokedle needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/pokedle.js" defer></script>
+  </div>
+</body>
+</html>

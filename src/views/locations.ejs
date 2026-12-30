@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+
+<% const regions = [
+  { id: 1, name: 'Kanto' }, { id: 2, name: 'Johto' }, { id: 3, name: 'Hoenn' },
+  { id: 4, name: 'Sinnoh' }, { id: 5, name: 'Unova' }, { id: 6, name: 'Kalos' },
+  { id: 7, name: 'Alola' }, { id: 8, name: 'Galar' }, { id: 9, name: 'Paldea' }
+]; %>
+<main class="main-content" id="locations-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <span class="bst-badge mono"><%= region.displayName %> · <%= region.locations.length %> locations</span>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="loc-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="loc-title">Region Locations</h1>
+        <p class="lab-subtitle">Pick a region and click any route, cave, or city to inspect its wild Pokemon.</p>
+      </div>
+      <div class="size-form">
+        <label for="loc-filter" class="sr-only">Filter locations</label>
+        <input type="text" id="loc-filter" class="search-input size-input" placeholder="Filter routes &amp; areas…">
+      </div>
+    </div>
+
+    <div class="region-buttons loc-regions" role="navigation" aria-label="Regions">
+      <% regions.forEach(r => { %>
+        <a href="/locations?region=<%= r.id %>" class="type-btn region-btn <%= Number(region.id) === r.id ? 'active' : '' %>"><%= r.name %></a>
+      <% }); %>
+    </div>
+
+    <div class="loc-layout">
+      <div class="loc-list" id="loc-list">
+        <% region.locations.forEach(loc => { %>
+          <button type="button" class="tool-btn loc-btn" data-loc="<%= loc.name %>" data-label="<%= loc.displayName.toLowerCase() %>"><%= loc.displayName %></button>
+        <% }); %>
+      </div>
+
+      <aside class="loc-detail" id="loc-detail" aria-live="polite">
+        <p class="lab-empty">Select a location on the left to load wild Pokemon encounters.</p>
+      </aside>
+    </div>
+  </section>
+</main>
+<script src="/js/locations.js" defer></script>
+  </div>
+</body>
+</html>

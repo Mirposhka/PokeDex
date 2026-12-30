@@ -19,18 +19,8 @@ app.disable('x-powered-by');
 // MIDDLEWARE
 // ============================================
 
-// Serve static files (CSS, JS, SVG) with browser caching; keep sw.js fresh
-app.use(
-  express.static(join(__dirname, '../public'), {
-    maxAge: '1d',
-    etag: true,
-    setHeaders(res, filePath) {
-      if (filePath.endsWith('sw.js')) {
-        res.setHeader('Cache-Control', 'no-cache');
-      }
-    }
-  })
-);
+// Serve static files (CSS, images) from public folder
+app.use(express.static(join(__dirname, '../public')));
 
 // ============================================
 // VIEW ENGINE

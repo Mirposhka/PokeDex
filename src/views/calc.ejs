@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="calc-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="tool-btn calc-preset" data-a="charizard" data-m="flamethrower" data-d="venusaur">Charizard vs Venusaur</button>
+      <button type="button" class="tool-btn calc-preset" data-a="pikachu" data-m="thunderbolt" data-d="gyarados">Pikachu vs Gyarados</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="calc-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="calc-title">Damage Calculator</h1>
+        <p class="lab-subtitle">Quick Gen-standard estimate (31 IVs, 0 EVs, neutral nature) using real PokéAPI stats, moves, and type chart.</p>
+      </div>
+      <div class="lab-mode-tabs" role="group" aria-label="Battle level">
+        <button type="button" class="lab-tab calc-lv-btn is-active" data-lv="50" aria-pressed="true">Lv. 50</button>
+        <button type="button" class="lab-tab calc-lv-btn" data-lv="100" aria-pressed="false">Lv. 100</button>
+      </div>
+    </div>
+
+    <form id="calc-form" class="calc-grid">
+      <label class="calc-field">
+        <span class="info-label">Attacker</span>
+        <input type="text" id="calc-atk" list="pokemon-names" class="search-input" value="charizard" placeholder="e.g. charizard">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Move</span>
+        <input type="text" id="calc-move" class="search-input" value="flamethrower" placeholder="e.g. flamethrower">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Defender</span>
+        <input type="text" id="calc-def" list="pokemon-names" class="search-input" value="venusaur" placeholder="e.g. venusaur">
+      </label>
+      <div class="calc-submit-wrap">
+        <label class="calc-crit">
+          <input type="checkbox" id="calc-crit">
+          <span>Crit (1.5&times;)</span>
+        </label>
+        <button type="submit" class="search-btn" id="calc-btn">Calculate</button>
+      </div>
+    </form>
+
+    <p class="size-error" id="calc-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="calc-result" id="calc-result" aria-live="polite" hidden></div>
+    <noscript><p class="quiz-intro">Damage Calculator needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/calc.js" defer></script>
+  </div>
+</body>
+</html>
