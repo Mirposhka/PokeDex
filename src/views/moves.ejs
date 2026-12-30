@@ -1,0 +1,82 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="moves-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <span class="bst-badge mono" id="moves-count"><%= totalCount %> moves</span>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="moves-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="moves-title">Move Dex</h1>
+        <p class="lab-subtitle">Search moves by name and filter the current page by type or damage class.</p>
+      </div>
+      <form action="/moves" method="GET" id="moves-search-form" class="size-form">
+        <label for="moves-q" class="sr-only">Search moves</label>
+        <input type="text" id="moves-q" name="q" value="<%= searchQuery %>" class="search-input size-input" placeholder="Search move name…">
+        <button type="submit" class="search-btn">Search</button>
+      </form>
+    </div>
+
+    <div class="moves-filters">
+      <div class="lab-mode-tabs" role="group" aria-label="Filter by damage class">
+        <button type="button" class="lab-tab mv-class-btn is-active" data-cls="">All</button>
+        <button type="button" class="lab-tab mv-class-btn" data-cls="Physical">Physical</button>
+        <button type="button" class="lab-tab mv-class-btn" data-cls="Special">Special</button>
+        <button type="button" class="lab-tab mv-class-btn" data-cls="Status">Status</button>
+      </div>
+      <select id="moves-type-filter" class="flavor-select" aria-label="Filter by move type">
+        <option value="">All Types</option>
+        <% ['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'].forEach(t => { %>
+          <option value="<%= t %>"><%= t.charAt(0).toUpperCase() + t.slice(1) %></option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="matrix-scroll">
+      <table class="moves-table" id="moves-table">
+        <thead>
+          <tr>
+            <th>Move</th>
+            <th>Type</th>
+            <th>Class</th>
+            <th>Power</th>
+            <th>Acc</th>
+            <th>PP</th>
+            <th>Effect</th>
+          </tr>
+        </thead>
+        <tbody id="moves-tbody">
+          <% moves.forEach(m => { %>
+            <tr data-type="<%= m.type %>" data-cls="<%= m.damageClass %>">
+              <td><a href="/move/<%= encodeURIComponent(m.name) %>" class="clear-search"><strong><%= m.displayName %></strong></a></td>
+              <td><span class="type-badge type-<%= m.type %>"><%= m.type %></span></td>
+              <td class="mono"><%= m.damageClass %></td>
+              <td class="mono"><%= m.power %></td>
+              <td class="mono"><%= m.accuracy %></td>
+              <td class="mono"><%= m.pp %></td>
+              <td class="mv-effect"><%= m.shortEffect %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <div class="pagination" id="moves-pagination">
+        <% if (hasPrevPage) { %>
+          <a href="/moves?page=<%= currentPage - 1 %><%= searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : '' %>" class="page-btn">&laquo; Previous</a>
+        <% } %>
+        <span class="page-info">Page <%= currentPage %> of <%= totalPages %></span>
+        <% if (hasNextPage) { %>
+          <a href="/moves?page=<%= currentPage + 1 %><%= searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : '' %>" class="page-btn">Next page &raquo;</a>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+</main>
+<script src="/js/moves.js" defer></script>
+  </div>
+</body>
+</html>

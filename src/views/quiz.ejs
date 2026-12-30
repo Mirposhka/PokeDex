@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+
+<main class="main-content">
+  <div class="quiz-card" id="quiz-root">
+    <div class="quiz-topbar">
+      <a href="/" class="tool-btn">&larr; Back</a>
+      <div class="lab-mode-tabs" role="tablist" aria-label="Quiz mode">
+        <button type="button" class="lab-tab quiz-mode-btn is-active" role="tab" aria-selected="true" data-mode="silhouette">Silhouette</button>
+        <button type="button" class="lab-tab quiz-mode-btn" role="tab" aria-selected="false" data-mode="cry">Cry Audio</button>
+        <button type="button" class="lab-tab quiz-mode-btn" role="tab" aria-selected="false" data-mode="type">Type Quiz</button>
+      </div>
+      <p class="quiz-score mono" id="quiz-score" aria-live="polite">Streak: 0 · Best: 0</p>
+    </div>
+
+    <h1 class="quiz-title" id="quiz-title">Who's That Pokemon?</h1>
+    <p class="quiz-intro" id="quiz-intro">Identify the mystery Pokemon from its silhouette.</p>
+
+    <div class="quiz-stage" id="quiz-stage">
+      <img id="quiz-img" class="quiz-img silhouette" width="260" height="260" alt="">
+      <div class="quiz-audio-cover" id="quiz-audio-cover" hidden>
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span class="mono">AUDIO ONLY</span>
+      </div>
+      <div class="quiz-type-stage" id="quiz-type-stage" hidden></div>
+    </div>
+
+    <p class="quiz-feedback" id="quiz-feedback" aria-live="polite">Loading…</p>
+    <p class="quiz-hint" id="quiz-hint" aria-live="polite" hidden></p>
+
+    <div class="quiz-type-choices" id="quiz-type-choices" hidden>
+      <button type="button" class="tool-btn mono" data-mult="0">0&times;</button>
+      <button type="button" class="tool-btn mono" data-mult="0.25">&frac14;&times;</button>
+      <button type="button" class="tool-btn mono" data-mult="0.5">&frac12;&times;</button>
+      <button type="button" class="tool-btn mono" data-mult="1">1&times;</button>
+      <button type="button" class="tool-btn mono" data-mult="2">2&times;</button>
+      <button type="button" class="tool-btn mono" data-mult="4">4&times;</button>
+    </div>
+
+    <form id="quiz-form" class="quiz-form" action="/quiz" method="GET">
+      <label for="quiz-guess" class="sr-only">Your guess</label>
+      <input type="text" id="quiz-guess" name="guess" list="pokemon-names" class="search-input quiz-input" autocomplete="off" placeholder="Type the Pokemon name…">
+      <button type="submit" id="quiz-submit" class="search-btn">Guess</button>
+    </form>
+
+    <div class="quiz-actions">
+      <button type="button" id="quiz-cry" class="tool-btn" hidden>Play Cry</button>
+      <button type="button" id="quiz-giveup" class="tool-btn">Give up</button>
+      <button type="button" id="quiz-next" class="page-btn" hidden>Next Pokemon &rarr;</button>
+    </div>
+
+    <noscript><p class="quiz-intro">This game needs JavaScript enabled.</p></noscript>
+  </div>
+</main>
+  </div>
+</body>
+</html>

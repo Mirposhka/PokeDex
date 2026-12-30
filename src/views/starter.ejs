@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="starter-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <span class="quiz-score mono" id="starter-progress">Question 1 / 6</span>
+  </div>
+
+  <section class="quiz-card starter-card" aria-labelledby="starter-title">
+    <h1 class="quiz-title" id="starter-title">Starter Personality Quiz</h1>
+    <p class="quiz-intro">Answer 6 quick questions to find your ideal partner across all 9 regions.</p>
+
+    <div id="starter-qa" class="starter-qa"></div>
+    <div id="starter-result" class="starter-result" hidden></div>
+
+    <noscript><p class="quiz-intro">Starter Quiz needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/starter.js" defer></script>
+  </div>
+</body>
+</html>

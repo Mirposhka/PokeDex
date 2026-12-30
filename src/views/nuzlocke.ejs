@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="nuzlocke-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <select id="nuz-run-select" class="flavor-select" aria-label="Active Nuzlocke run"></select>
+      <button type="button" class="tool-btn" id="nuz-new-run">+ New Run</button>
+      <select id="nuz-region" class="flavor-select" aria-label="Run region">
+        <option value="Kanto">Kanto</option>
+        <option value="Johto">Johto</option>
+        <option value="Hoenn">Hoenn</option>
+        <option value="Sinnoh">Sinnoh</option>
+        <option value="Unova">Unova</option>
+        <option value="Kalos">Kalos</option>
+        <option value="Alola">Alola</option>
+        <option value="Galar">Galar</option>
+        <option value="Paldea">Paldea</option>
+      </select>
+      <button type="button" class="tool-btn trainer-reset-btn" id="nuz-reset">Delete / Reset</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="nuz-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="nuz-title">Nuzlocke Tracker</h1>
+        <p class="lab-subtitle">Multiple runs, gym level caps, and Party / Box / Graveyard tracking.</p>
+      </div>
+      <div class="nuz-badges" id="nuz-badges" role="group" aria-label="Gym badges and level caps"></div>
+    </div>
+
+    <div class="pokemon-info-grid team-kpis" id="nuz-kpis"></div>
+
+    <form id="nuz-form" class="nuz-form">
+      <label class="calc-field">
+        <span class="info-label">Route / Area</span>
+        <input type="text" id="nuz-route" class="search-input" required placeholder="e.g. Route 1">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Pokemon</span>
+        <input type="text" id="nuz-poke" list="pokemon-names" class="search-input" required placeholder="e.g. pidgey">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Nickname</span>
+        <input type="text" id="nuz-nick" class="search-input" placeholder="Optional">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Status</span>
+        <select id="nuz-status" class="flavor-select nuz-status-select">
+          <option value="party">Party</option>
+          <option value="boxed">Boxed</option>
+          <option value="fainted">Fainted</option>
+          <option value="missed">Missed</option>
+        </select>
+      </label>
+      <button type="submit" class="search-btn" id="nuz-add">Log Encounter</button>
+    </form>
+
+    <p class="size-error" id="nuz-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="lab-mode-tabs nuz-tabs" role="tablist" aria-label="Filter encounters">
+      <button type="button" class="lab-tab nuz-tab is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button type="button" class="lab-tab nuz-tab" data-filter="party" role="tab" aria-selected="false">Party</button>
+      <button type="button" class="lab-tab nuz-tab" data-filter="boxed" role="tab" aria-selected="false">Boxed</button>
+      <button type="button" class="lab-tab nuz-tab" data-filter="fainted" role="tab" aria-selected="false">Graveyard</button>
+      <button type="button" class="lab-tab nuz-tab" data-filter="missed" role="tab" aria-selected="false">Missed</button>
+    </div>
+
+    <div class="nuz-list" id="nuz-list" aria-live="polite"></div>
+    <noscript><p class="quiz-intro">Nuzlocke Tracker needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/nuzlocke.js" defer></script>
+  </div>
+</body>
+</html>

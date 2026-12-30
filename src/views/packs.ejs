@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="packs-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <select id="pack-region" class="flavor-select" aria-label="Pack series">
+        <option value="all">National Pack (All)</option>
+        <option value="1">Gen 1 · Kanto</option>
+        <option value="2">Gen 2 · Johto</option>
+        <option value="3">Gen 3 · Hoenn</option>
+        <option value="4">Gen 4 · Sinnoh</option>
+        <option value="5">Gen 5 · Unova</option>
+        <option value="6">Gen 6 · Kalos</option>
+        <option value="7">Gen 7 · Alola</option>
+        <option value="8">Gen 8 · Galar</option>
+        <option value="9">Gen 9 · Paldea</option>
+      </select>
+      <button type="button" class="search-btn" id="pack-open">Open 5-Card Pack</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="packs-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="packs-title">Booster Packs</h1>
+        <p class="lab-subtitle">Rip a 5-card pack, tap each card to flip, hunt Holo &amp; Shiny Secret Rares, and add pulls to your Pokedex.</p>
+      </div>
+      <div class="list-actions">
+        <button type="button" class="tool-btn" id="pack-reveal-all" hidden>Flip All</button>
+        <button type="button" class="page-btn" id="pack-catch-all" hidden>Add Pulls to Caught</button>
+      </div>
+    </div>
+
+    <p class="size-error" id="pack-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="pack-grid" id="pack-grid" aria-live="polite">
+      <p class="lab-empty">Choose a region series and click <strong>Open 5-Card Pack</strong>.</p>
+    </div>
+
+    <noscript><p class="quiz-intro">Booster Packs need JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/packs.js" defer></script>
+  </div>
+</body>
+</html>

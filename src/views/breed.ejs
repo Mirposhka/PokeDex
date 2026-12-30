@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="breed-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="tool-btn breed-preset" data-a="pikachu" data-b="eevee">Pikachu + Eevee</button>
+      <button type="button" class="tool-btn breed-preset" data-a="charizard" data-b="ditto">Charizard + Ditto</button>
+      <button type="button" class="tool-btn breed-preset" data-a="mewtwo" data-b="ditto">Mewtwo + Ditto</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="breed-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="breed-title">Breeding Compatibility Checker</h1>
+        <p class="lab-subtitle">Check shared egg groups, Ditto &amp; gender rules, and hatch steps (Normal vs. Flame Body).</p>
+      </div>
+    </div>
+
+    <form id="breed-form" class="breed-form">
+      <label class="calc-field">
+        <span class="info-label">Parent 1</span>
+        <input type="text" id="breed-a" list="pokemon-names" class="search-input" value="pikachu" placeholder="e.g. pikachu">
+      </label>
+      <span class="duel-vs mono" aria-hidden="true">+</span>
+      <label class="calc-field">
+        <span class="info-label">Parent 2</span>
+        <input type="text" id="breed-b" list="pokemon-names" class="search-input" value="eevee" placeholder="e.g. eevee">
+      </label>
+      <button type="submit" class="search-btn">Check Pair</button>
+    </form>
+
+    <p class="size-error" id="breed-msg" role="status" aria-live="polite" hidden></p>
+
+    <div id="breed-result" class="breed-result" aria-live="polite" hidden></div>
+    <noscript><p class="quiz-intro">Breeding Checker needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/breed.js" defer></script>
+  </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "Pokedex",
+  "short_name": "Pokedex",
+  "description": "Interactive Pokedex with Type Lab, Team Builder, Battle Arena, Pokedle, and Shiny Hunt tools.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#cc0022",
+  "icons": [
+    {
+      "src": "/pokeball-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

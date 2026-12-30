@@ -1,0 +1,70 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="speed-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="lab-mode-tabs" role="group" aria-label="Battle level">
+      <button type="button" class="lab-tab spd-lv-btn is-active" data-lv="50" aria-pressed="true">Lv. 50</button>
+      <button type="button" class="lab-tab spd-lv-btn" data-lv="100" aria-pressed="false">Lv. 100</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="speed-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="speed-title">Speed Tier Comparator</h1>
+        <p class="lab-subtitle">Compute your effective in-battle Speed and see which competitive benchmarks you outspeed.</p>
+      </div>
+      <form id="speed-form" class="size-form">
+        <label for="speed-input" class="sr-only">Pokemon name or ID</label>
+        <input type="text" id="speed-input" list="pokemon-names" class="search-input size-input" value="garchomp" placeholder="Pokemon name or ID…">
+        <button type="submit" class="search-btn">Load</button>
+      </form>
+    </div>
+
+    <p class="size-error" id="speed-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="speed-hero" id="speed-hero" hidden></div>
+
+    <div class="speed-controls">
+      <label class="calc-field">
+        <span class="info-label">Speed IV (0–31)</span>
+        <input type="number" id="speed-iv" class="search-input mono" min="0" max="31" value="31">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Speed EV: <strong id="speed-ev-val" class="mono">252</strong></span>
+        <input type="range" id="speed-ev" class="ev-range" min="0" max="252" step="4" value="252">
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Nature</span>
+        <select id="speed-nature" class="flavor-select nuz-status-select">
+          <option value="1.1">+Speed (Jolly/Timid 1.1×)</option>
+          <option value="1">Neutral (1.0×)</option>
+          <option value="0.9">−Speed (Brave/Quiet 0.9×)</option>
+        </select>
+      </label>
+      <label class="calc-field">
+        <span class="info-label">Stat Stage</span>
+        <select id="speed-stage" class="flavor-select nuz-status-select">
+          <option value="2">+2 (Agility / Rock Polish)</option>
+          <option value="1">+1 (Dragon Dance)</option>
+          <option value="0" selected>0 (Neutral)</option>
+          <option value="-1">−1 (Icy Wind / Sticky Web)</option>
+          <option value="-2">−2 (String Shot)</option>
+        </select>
+      </label>
+      <div class="catch-checks">
+        <label class="calc-crit"><input type="checkbox" id="speed-scarf"><span>Choice Scarf (1.5×)</span></label>
+        <label class="calc-crit"><input type="checkbox" id="speed-tailwind"><span>Tailwind (2×)</span></label>
+        <label class="calc-crit"><input type="checkbox" id="speed-para"><span>Paralyzed (0.5×)</span></label>
+      </div>
+    </div>
+
+    <div class="speed-ladder" id="speed-ladder" aria-live="polite"></div>
+    <noscript><p class="quiz-intro">Speed Tier Comparator needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/speed.js" defer></script>
+  </div>
+</body>
+</html>

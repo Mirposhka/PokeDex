@@ -1,0 +1,66 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="safari-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <p class="quiz-score mono" id="safari-stats" aria-live="polite">Caught: 0 · Streak: 0</p>
+  </div>
+
+  <section class="safari-card" aria-labelledby="safari-title">
+    <div class="safari-head">
+      <h1 class="quiz-title" id="safari-title">Safari Zone</h1>
+      <p class="quiz-intro">Wild encounters use each Pokemon's real capture rate. Catches sync with your Pokedex.</p>
+    </div>
+
+    <div class="safari-screen" id="safari-screen">
+      <div class="safari-hud" id="safari-hud" hidden>
+        <div class="safari-hud-name">
+          <span class="mono" id="safari-id"></span>
+          <strong id="safari-name"></strong>
+          <span class="safari-shiny-tag mono" id="safari-shiny" hidden>SHINY</span>
+        </div>
+        <div class="safari-hud-types" id="safari-types"></div>
+        <span class="mono safari-rate" id="safari-rate"></span>
+      </div>
+
+      <div class="safari-grass" aria-hidden="true"></div>
+      <img id="safari-img" class="safari-img" width="220" height="220" alt="" hidden>
+      <div class="safari-ball" id="safari-ball" aria-hidden="true" hidden>
+        <span class="safari-ball-top"></span>
+        <span class="safari-ball-btn"></span>
+      </div>
+      <p class="safari-status" id="safari-status" aria-live="polite">Scanning tall grass…</p>
+    </div>
+
+    <div class="safari-balls" id="safari-balls" role="group" aria-label="Choose a Pokeball">
+      <button type="button" class="ball-btn ball-poke" data-ball="poke" data-mult="1" disabled>
+        <span class="ball-icon" aria-hidden="true"></span>
+        <span class="ball-label">Pokeball</span>
+        <span class="ball-odds mono" id="odds-poke">—</span>
+      </button>
+      <button type="button" class="ball-btn ball-great" data-ball="great" data-mult="1.5" disabled>
+        <span class="ball-icon" aria-hidden="true"></span>
+        <span class="ball-label">Great Ball</span>
+        <span class="ball-odds mono" id="odds-great">—</span>
+      </button>
+      <button type="button" class="ball-btn ball-ultra" data-ball="ultra" data-mult="2" disabled>
+        <span class="ball-icon" aria-hidden="true"></span>
+        <span class="ball-label">Ultra Ball</span>
+        <span class="ball-odds mono" id="odds-ultra">—</span>
+      </button>
+    </div>
+
+    <div class="quiz-actions">
+      <button type="button" class="tool-btn" id="safari-cry" disabled>Play Cry</button>
+      <button type="button" class="tool-btn" id="safari-run" disabled>Run / Next Encounter</button>
+      <a href="/" class="page-btn" id="safari-entry" hidden>View Entry &rarr;</a>
+    </div>
+
+    <p class="safari-caught-note" id="safari-already" hidden></p>
+    <noscript><p class="quiz-intro">Safari Zone needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/safari.js" defer></script>
+  </div>
+</body>
+</html>

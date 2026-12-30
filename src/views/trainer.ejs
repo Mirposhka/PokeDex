@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="trainer-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="page-btn" id="trainer-png">Export Card PNG</button>
+      <button type="button" class="tool-btn" id="trainer-export">Export Backup</button>
+      <label class="tool-btn trainer-import-label" for="trainer-import">Import Backup</label>
+      <input type="file" id="trainer-import" accept="application/json,.json" hidden>
+      <button type="button" class="tool-btn trainer-reset-btn" id="trainer-reset">Reset All</button>
+    </div>
+  </div>
+
+  <p class="size-error" id="trainer-msg" role="status" aria-live="polite" hidden></p>
+
+  <section class="lab-panel trainer-card" aria-labelledby="trainer-title">
+    <div class="lab-head">
+      <div>
+        <div class="trainer-name-row">
+          <h1 class="lab-title" id="trainer-title">Trainer Card</h1>
+          <label for="trainer-name-input" class="sr-only">Trainer Name</label>
+          <input type="text" id="trainer-name-input" class="search-input trainer-name-input" maxlength="24" placeholder="Your Trainer Name">
+        </div>
+        <p class="lab-subtitle">All local progress, streaks, notes, and badges in one place.</p>
+      </div>
+      <span class="bst-badge mono" id="trainer-completion">— / —</span>
+    </div>
+
+    <div class="caught-bar trainer-progress"><div class="caught-bar-fill" id="trainer-bar-fill"></div></div>
+
+    <div class="pokemon-info-grid team-kpis" id="trainer-kpis"></div>
+
+    <section class="trainer-section">
+      <h2>Badges</h2>
+      <div class="badge-grid" id="trainer-badges"></div>
+    </section>
+
+    <section class="trainer-section">
+      <h2>Saved Lists &amp; Notes</h2>
+      <div class="trainer-lists" id="trainer-lists"></div>
+    </section>
+  </section>
+
+  <noscript><p class="quiz-intro">Trainer Card needs JavaScript enabled.</p></noscript>
+</main>
+<script src="/js/trainer.js" defer></script>
+  </div>
+</body>
+</html>

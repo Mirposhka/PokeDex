@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="type-lab">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="lab-mode-tabs" role="tablist" aria-label="Calculator mode">
+      <button type="button" class="lab-tab is-active" role="tab" id="tab-defend" aria-selected="true" data-mode="defend">Defense Calc</button>
+      <button type="button" class="lab-tab" role="tab" id="tab-attack" aria-selected="false" data-mode="attack">Move Coverage</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="lab-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="lab-title">Type Lab</h1>
+        <p class="lab-subtitle" id="lab-subtitle">Pick 1 or 2 defending types to compute weaknesses, resistances, and immunities.</p>
+      </div>
+      <div class="lab-actions">
+        <button type="button" class="tool-btn" id="lab-random">Random</button>
+        <button type="button" class="tool-btn" id="lab-clear">Clear</button>
+      </div>
+    </div>
+
+    <div class="lab-picker" id="lab-picker" role="group" aria-label="Select types">
+      <% types.forEach(type => { %>
+        <button type="button" class="type-btn type-<%= type.name %>" data-type="<%= type.name %>" aria-pressed="false">
+          <span class="type-dot" aria-hidden="true"></span><%= type.displayName %>
+        </button>
+      <% }); %>
+    </div>
+
+    <div class="lab-selected" id="lab-selected" aria-live="polite"></div>
+    <div class="lab-results" id="lab-results" aria-live="polite"></div>
+  </section>
+
+  <section class="lab-panel matrix-panel" aria-labelledby="matrix-title">
+    <div class="lab-head">
+      <div>
+        <h2 class="matrix-title" id="matrix-title">18&times;18 Battle Chart</h2>
+        <p class="lab-subtitle" id="matrix-readout" aria-live="polite">Hover or tap any cell to inspect an attacking &rarr; defending matchup.</p>
+      </div>
+      <div class="matrix-legend" aria-label="Multiplier legend">
+        <span class="mc mc-2 mono">2&times;</span>
+        <span class="mc mc-1 mono">1&times;</span>
+        <span class="mc mc-half mono">&frac12;&times;</span>
+        <span class="mc mc-0 mono">0</span>
+      </div>
+    </div>
+
+    <div class="matrix-scroll">
+      <table class="type-matrix" id="type-matrix">
+        <caption class="sr-only">Pokemon attacking versus defending type effectiveness multipliers</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="matrix-corner mono">ATK \ DEF</th>
+            <% types.forEach(def => { %>
+              <th scope="col" class="matrix-col-head type-<%= def.name %>" data-def="<%= def.name %>" title="Defending: <%= def.displayName %>">
+                <a href="/type/<%= def.name %>"><%= def.displayName.slice(0, 3).toUpperCase() %></a>
+              </th>
+            <% }); %>
+          </tr>
+        </thead>
+        <tbody>
+          <% types.forEach(atk => { %>
+            <tr data-atk="<%= atk.name %>">
+              <th scope="row" class="matrix-row-head type-<%= atk.name %>" data-atk="<%= atk.name %>" title="Attacking: <%= atk.displayName %>">
+                <a href="/type/<%= atk.name %>"><%= atk.displayName.slice(0, 3).toUpperCase() %></a>
+              </th>
+              <% types.forEach(def => {
+                const m = matrix[atk.name]?.[def.name] ?? 1;
+                const cls = m === 2 ? 'mc-2' : m === 0.5 ? 'mc-half' : m === 0 ? 'mc-0' : 'mc-1';
+                const label = m === 2 ? '2' : m === 0.5 ? '½' : m === 0 ? '0' : '';
+              %>
+                <td class="mc <%= cls %>" data-atk="<%= atk.name %>" data-def="<%= def.name %>" data-mult="<%= m %>" tabindex="0" aria-label="<%= atk.displayName %> attacking <%= def.displayName %>: <%= m %>x">
+                  <%= label %>
+                </td>
+              <% }); %>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script type="application/json" id="type-chart-data"><%- JSON.stringify({ types, matrix }).replace(/<\//g, '<\\/') %></script>
+  <script src="/js/type-chart.js" defer></script>
+</main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="cries-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="lab-mode-tabs" role="tablist" aria-label="Cry mode">
+      <button type="button" class="lab-tab cry-tab is-active" role="tab" aria-selected="true" data-mode="board">Soundboard</button>
+      <button type="button" class="lab-tab cry-tab" role="tab" aria-selected="false" data-mode="marathon">10-Cry Marathon</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" id="cry-board-panel" aria-labelledby="cries-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="cries-title">Cry Soundboard</h1>
+        <p class="lab-subtitle">Click any Pokemon pad to play its official cry, or switch to the 10-Cry Marathon.</p>
+      </div>
+      <div class="list-actions">
+        <form id="cry-add-form" class="size-form">
+          <label for="cry-add-input" class="sr-only">Add Pokemon to soundboard</label>
+          <input type="text" id="cry-add-input" list="pokemon-names" class="search-input size-input" placeholder="Add Pokemon…">
+          <button type="submit" class="search-btn">Add</button>
+        </form>
+        <button type="button" class="tool-btn" id="cry-shuffle">Random 12</button>
+      </div>
+    </div>
+
+    <p class="size-error" id="cry-msg" role="status" aria-live="polite" hidden></p>
+    <div class="cry-grid" id="cry-grid" aria-live="polite"></div>
+  </section>
+
+  <section class="quiz-card" id="cry-marathon-panel" hidden aria-labelledby="marathon-title">
+    <div class="quiz-topbar">
+      <span class="bst-badge mono" id="mar-round">Round 1 / 10</span>
+      <span class="quiz-score mono" id="mar-score">Score: 0 · Best: 0/10</span>
+    </div>
+    <h2 class="quiz-title" id="marathon-title">10-Cry Marathon</h2>
+    <p class="quiz-intro">Listen to the cry and pick the right Pokemon as fast as you can.</p>
+
+    <div class="mar-stage">
+      <button type="button" class="search-btn mar-play-btn" id="mar-play">Play Mystery Cry</button>
+      <span class="mono mar-timer" id="mar-timer">0.0s</span>
+    </div>
+
+    <p class="quiz-feedback" id="mar-feedback" aria-live="polite">Click Start Marathon to begin.</p>
+    <div class="mar-choices" id="mar-choices"></div>
+    <div class="quiz-actions">
+      <button type="button" class="page-btn" id="mar-start">Start Marathon</button>
+    </div>
+  </section>
+
+  <noscript><p class="quiz-intro">Cry Soundboard needs JavaScript enabled.</p></noscript>
+</main>
+<script src="/js/cries.js" defer></script>
+  </div>
+</body>
+</html>

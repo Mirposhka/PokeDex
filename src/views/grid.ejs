@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="grid-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="tool-btn" id="grid-new">New Puzzle</button>
+      <button type="button" class="tool-btn" id="grid-share">Share Grid</button>
+      <span class="quiz-score mono" id="grid-score">0 / 9 · 9 guesses left</span>
+    </div>
+  </div>
+
+  <section class="lab-panel grid-panel" aria-labelledby="grid-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="grid-title">Pokemon Grid (3&times;3)</h1>
+        <p class="lab-subtitle">Tap any cell and name a unique Pokemon matching BOTH its row and column clues.</p>
+      </div>
+    </div>
+
+    <p class="size-error" id="grid-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="pgrid-wrap" id="pgrid-board"></div>
+
+    <dialog id="grid-picker" class="quick-view" aria-labelledby="grid-pick-title">
+      <div class="quick-view-content">
+        <div class="quick-view-topbar">
+          <h2 id="grid-pick-title">Pick a Pokemon</h2>
+          <button type="button" class="quick-view-close" id="grid-pick-close" aria-label="Close">&times;</button>
+        </div>
+        <p class="lab-subtitle" id="grid-pick-clue"></p>
+        <form id="grid-pick-form" class="size-form grid-pick-form">
+          <label for="grid-pick-input" class="sr-only">Pokemon name</label>
+          <input type="text" id="grid-pick-input" list="pokemon-names" class="search-input" autocomplete="off" placeholder="Type Pokemon name…">
+          <button type="submit" class="search-btn">Lock In</button>
+        </form>
+      </div>
+    </dialog>
+
+    <noscript><p class="quiz-intro">Pokemon Grid needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/grid.js" defer></script>
+  </div>
+</body>
+</html>

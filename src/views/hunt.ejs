@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="hunt-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <span class="quiz-score mono" id="hunt-hotkey-hint">Press Space to +1</span>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="hunt-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="hunt-title">Shiny Hunt Counter</h1>
+        <p class="lab-subtitle">Track encounters, see live binomial shiny odds, and log your shiny finds.</p>
+      </div>
+      <form id="hunt-form" class="size-form">
+        <label for="hunt-input" class="sr-only">Target Pokemon</label>
+        <input type="text" id="hunt-input" list="pokemon-names" class="search-input size-input" placeholder="Set target (e.g. charizard)…">
+        <button type="submit" class="search-btn">Set Target</button>
+      </form>
+    </div>
+
+    <p class="size-error" id="hunt-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="hunt-stage">
+      <div class="hunt-sprites" id="hunt-sprites">
+        <div class="hunt-sprite-box">
+          <span class="info-label">Normal</span>
+          <img id="hunt-normal-img" width="140" height="140" alt="Normal form">
+        </div>
+        <div class="hunt-sprite-box is-shiny-box">
+          <span class="info-label">Shiny</span>
+          <img id="hunt-shiny-img" width="140" height="140" alt="Shiny form" class="is-pixelated">
+        </div>
+      </div>
+
+      <div class="hunt-controls">
+        <h2 class="hunt-target-name" id="hunt-target-name">Pick a target</h2>
+
+        <label class="hunt-odds-label">
+          <span class="info-label">Odds Method</span>
+          <select id="hunt-odds" class="flavor-select">
+            <option value="4096">Full Odds (1 / 4096)</option>
+            <option value="2048">Boosted Base (1 / 2048)</option>
+            <option value="1365">Shiny Charm (1 / 1365)</option>
+            <option value="683">Masuda + Charm (1 / 683)</option>
+            <option value="512">Outbreak / SOS (1 / 512)</option>
+          </select>
+        </label>
+
+        <div class="hunt-counter mono" id="hunt-count" aria-live="polite">0</div>
+        <p class="hunt-prob mono" id="hunt-prob">Cumulative odds: 0.0%</p>
+        <div class="caught-bar"><div class="caught-bar-fill" id="hunt-bar"></div></div>
+
+        <div class="hunt-buttons">
+          <button type="button" class="search-btn hunt-plus" id="hunt-inc">+1 Encounter</button>
+          <button type="button" class="tool-btn" id="hunt-dec">-1</button>
+          <button type="button" class="tool-btn" id="hunt-reset">Reset</button>
+          <button type="button" class="page-btn hunt-found" id="hunt-found">Shiny Found!</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-panel" aria-labelledby="hunt-log-title">
+    <div class="lab-head">
+      <h2 class="matrix-title" id="hunt-log-title">Shiny Log</h2>
+      <button type="button" class="tool-btn" id="hunt-clear-log">Clear Log</button>
+    </div>
+    <div id="hunt-log" class="hunt-log"></div>
+  </section>
+
+  <noscript><p class="quiz-intro">Shiny Hunt Counter needs JavaScript enabled.</p></noscript>
+</main>
+<script src="/js/hunt.js" defer></script>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="tier-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <button type="button" class="tool-btn" id="tier-import-team">Import Team</button>
+      <button type="button" class="tool-btn" id="tier-import-favs">Import Favorites</button>
+      <button type="button" class="tool-btn" id="tier-starters">Starters</button>
+      <button type="button" class="page-btn" id="tier-export">Export PNG</button>
+      <button type="button" class="tool-btn trainer-reset-btn" id="tier-clear">Clear</button>
+    </div>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="tier-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="tier-title">Tier List Maker</h1>
+        <p class="lab-subtitle">Drag sprites between tiers (or tap a Pokemon, then tap a tier row to place it).</p>
+      </div>
+      <form id="tier-form" class="size-form">
+        <label for="tier-input" class="sr-only">Add Pokemon</label>
+        <input type="text" id="tier-input" list="pokemon-names" class="search-input size-input" placeholder="Add Pokemon…">
+        <button type="submit" class="search-btn">Add</button>
+      </form>
+    </div>
+
+    <p class="size-error" id="tier-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="tier-board" id="tier-board"></div>
+
+    <div class="tier-bench-wrap">
+      <h2 class="battle-sec-title">Unranked Bench</h2>
+      <div class="tier-dropzone tier-bench" id="tier-bench" data-tier="bench"></div>
+    </div>
+
+    <noscript><p class="quiz-intro">Tier List Maker needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/tierlist.js" defer></script>
+  </div>
+</body>
+</html>

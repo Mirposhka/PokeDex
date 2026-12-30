@@ -6,8 +6,6 @@
 
 **A Pokedex web application with Express.js and a layered architecture — server-rendered pages and a JSON API backed by PokeAPI.**
 
-🏠 Runs locally only — no live deployment
-
 ![Version](https://img.shields.io/badge/version-1.0.0-blue?style=flat)
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.x-black?style=flat&logo=express&logoColor=white)
@@ -59,16 +57,20 @@ Most "build a Pokedex" tutorials stop at a front-end page calling an API directl
 
 ## What's in the app
 
-- Paginated Pokemon grid (`/`, `?page=`, `?limit=` up to 100) with lazy-loaded artwork, type badges, and previous/next navigation
-- Search by name or ID (`/search?q=`) — exact match first, then partial-name matches, paginated
-- Filter by any of the 18 Pokemon types (`/type/:type`), with the active filter highlighted
-- Pokemon detail pages (`/pokemon/:nameOrId`) with description, genus, height/weight, abilities (hidden ones marked), and base-stat bars
-- JSON API: `GET /api/pokemon`, `/api/pokemon/search`, `/api/pokemon/:nameOrId`, `/api/types`, `/api/types/:type` — all returning `{ success, data }` / `{ success: false, error }`
-- Input validation (invalid page/limit → 400), consistent error pages, and upstream failures surfaced as 503 instead of leaked internals
+- **Browse, Search & Filters:** Paginated Pokemon grid (`/`, `?page=`, `?limit=` up to 24), exact + partial search (`/search?q=`), 18 type filters (`/type/:type`), and 9 region/generation filters (`/gen/:id`, Kanto–Paldea), with native `<datalist>` name autocomplete, grid/list view toggle, and a **Quick View** dialog (`←`/`→` keyboard nav + inline Catch/Favorite/Team/Compare/Cry toggles)
+- **Rich Detail Sheets (`/pokemon/:nameOrId`):** Regional/Mega **Varieties** switcher, segmented artwork/3D/sprite/animated/shiny switcher, **Sprite History** across generations, **Where to Catch** wild encounters, **Personal Notes & Tags**, playable cry, game-version flavor picker, tier-colored base stats + **SVG Stat Radar** + BST, emphasized type matchups, evolution chain (with clickable **Evolution Items** `/item/:name`), **Full Learnset Tabs** (`Level-Up` / `TM-HM` / `Egg` / `Tutor`), clickable **Growth Rate** (`/exp`), and clickable **Abilities** (`/ability/:name`), **Moves** (`/move/:name`), **Colors** (`/color/:name`), **Habitats** (`/habitat/:name`), and **Egg Groups** (`/egg/:name`)
+- **Directories:** **Move Dex** (`/moves`), **Ability Dex** (`/abilities`), **Item Dex** (`/items`), **Berry Dex** (`/berries`), and **Region Locations** (`/locations`) with inline wild encounter tables
+- **Type Lab (`/types`):** Interactive 18×18 battle matrix with crosshair highlight, 1–2 type Defense Calculator, and 1–4 move Offensive Coverage analyzer
+- **Team Builder (`/team`):** 6 visual squad slots synced to `localStorage`, **Theme Draft** (Mono-Type / Mono-Region / Mono-Color / Little Cup), **Showdown Import/Export**, Avg BST/Speed KPIs, defensive weaknesses/resistances, STAB offensive coverage, and shareable `?names=` URLs (`navigator.share` + clipboard fallback)
+- **Trainer Card (`/trainer`):** Unified dashboard with editable Trainer Name, **Shareable Trainer Card PNG Export**, caught progress, favorites, team, notes, shiny log, Battle W/L, Nuzlocke runs, tier list, and game streaks with milestone badges and validated JSON export/import/reset
+- **Play & Tools:** **3v3 Mini Battle & Gym Leaders** (`/battle`), **3×3 Pokemon Grid** (`/grid`), **Cry Soundboard & 10-Cry Marathon** (`/cries`), **Starter Personality Quiz** (`/starter`), **Booster Packs** (`/packs`), **Pokedle** daily puzzle + emoji share (`/pokedle`), **Speed Tier Comparator** (`/speed`), **Nature & IV/EV Stat Lab** with Showdown export (`/natures`), **Growth Rate & EXP Curves** (`/exp`), **Catch Rate Calculator** (`/catch`), **Damage Calculator** (`/calc`), **Breeding Checker** (`/breed`), **Tier List Maker** with PNG export (`/tierlist`), **Multi-Run Nuzlocke Tracker** with gym level caps (`/nuzlocke`), **Shiny Hunt Counter** (`/hunt`), **Safari Zone** (`/safari`), **Stat Duel + 60s Blitz** (`/duel`), **Quiz / Cry / Type Quiz** (`/quiz`), and proportional **Size Lineup** (`/size`)
+- **Platform UX:** Global **Jump Palette** (`Ctrl+K` / `⌘K`), `/` search focus, automatic + toggleable **Dark Mode**, cross-document **View Transitions**, **Print styles**, and installable **PWA** (`manifest.webmanifest` + offline `sw.js`)
+- **JSON API:** `/api/species-count`, `/api/pokemon`, `/api/pokemon/names`, `/api/pokemon/search`, `/api/pokemon/team-analysis`, `/api/pokemon/:nameOrId`, `/api/types`, `/api/type-chart`, `/api/types/:type`, `/api/generations`, `/api/generations/:id`, `/api/ability/:name`, `/api/move/:name`, `/api/color/:name`, `/api/habitat/:name`, `/api/egg/:name`
+- **Hardening & Caching:** Input validation on pagination and slug params (→ 400), bounded in-memory TTL cache (10m positive / 60s negative 404s) in `pokemonRepository.js`, HTTP `Cache-Control` headers on static assets, and 503 upstream error handling
 
 ## How it works
 
-The browser requests a page or calls the JSON API; Express routes it to a controller that validates pagination, a service layer shapes PokeAPI data into display-ready view models (list cards skip species lookups they don't render), and a repository layer makes the actual HTTP calls with a 5-second timeout. Responses are server-rendered EJS HTML or JSON — there is no database, session, or cache; PokeAPI is the only data source.
+The browser requests a page or calls the JSON API; Express routes it to a controller that validates pagination and slugs, a service layer shapes PokeAPI data into display-ready view models (list cards skip species lookups they don't render), and a repository layer makes HTTP calls with a 5-second timeout and an in-memory TTL cache. Responses are server-rendered EJS HTML or JSON — there is no database or API key; PokeAPI is the only data source.
 
 ```mermaid
 flowchart LR
@@ -154,7 +156,7 @@ curl http://localhost:3000/api/types
 | `PORT` | `3000` | Any free port; set by you/host in `.env` |
 | `NODE_ENV` | `development` | `development` locally, `test` for Jest, `production` when deployed |
 | `POKEAPI_BASE_URL` | `https://pokeapi.co/api/v2` | Public PokeAPI — no key or sign-up needed (see below) |
-| `DEFAULT_PAGE_LIMIT` | `20` | Your choice, 1–100 (see `.env.example`) |
+| `DEFAULT_PAGE_LIMIT` | `12` | Your choice, 1–24 (see `.env.example`) |
 | `MAX_SEARCH_LIMIT` | `10000` | How many names a partial search scans; raise if the dex outgrows it |
 
 Values are parsed and range-checked at startup in `src/config/index.js`; invalid values fall back to defaults.
@@ -202,18 +204,21 @@ Defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ("Project Subm
 ├── .github/workflows/ci.yml   # PR pipeline: lint → format → test → build
 ├── docs/guide/                # 12-part beginner's guide (00–11)
 ├── public/
-│   ├── css/style.css          # all styling, no build step
+│   ├── css/style.css          # field-manual theme, dark mode, print styles, view transitions
 │   ├── favicon.svg            # Poké Ball favicon
+│   ├── manifest.webmanifest   # installable PWA manifest
+│   ├── sw.js                  # offline service worker
+│   ├── js/                    # app, gameMath, type-chart, team, trainer, battle, pokedle, hunt, calc, safari, duel, size
 │   └── pokeball-logo.svg      # Poké Ball logo (README hero)
 ├── src/
-│   ├── app.js                 # Express app, static files, error handlers
+│   ├── app.js                 # Express app, cached static files, error handlers
 │   ├── config/index.js        # .env parsing with defaults + range checks
-│   ├── controllers/           # view (EJS) and API (JSON) handlers
-│   ├── repositories/          # axios calls to PokeAPI (5s timeout)
-│   ├── routes/                # / , /search, /type/:type, /pokemon/:id, /api/*
-│   ├── services/              # formatting, pagination, species enrichment
-│   └── views/                 # EJS templates + partials header/footer
-├── tests/                     # api, service, repository suites (Jest)
+│   ├── controllers/           # view (EJS) and API (JSON) handlers + validation
+│   ├── repositories/          # axios calls to PokeAPI (5s timeout + TTL cache)
+│   ├── routes/                # view + /api/* routes
+│   ├── services/              # formatting, pagination, species & lookup enrichment
+│   └── views/                 # EJS templates + shared header partial
+├── tests/                     # api, service, repository, and client-logic suites (Jest)
 ├── .env.example               # copy to .env (optional)
 ├── LICENSE                    # MIT
 └── package.json               # scripts + dependencies
@@ -225,12 +230,12 @@ Palette and tokens live in `:root` in [`public/css/style.css`](public/css/style.
 
 | Swatch | Hex | Token / use |
 | --- | --- | --- |
-| Pokedex red | `#dc0a2d` | `--pokedex-red` — header, footer, primary buttons |
-| Dark red | `#a00020` | `--pokedex-dark-red` — borders, hover states |
-| Cream | `#f0f0e8` | `--pokedex-cream` — main content surface |
-| Text dark | `#1a1a2e` | `--text-dark` — body text on light surfaces |
+| Pokedex red | `#cc0022` | `--pokedex-red` — header, primary buttons |
+| Dark red | `#8f0018` | `--pokedex-dark-red` — depth shadow, hover states |
+| Cream | `#f5f1e8` | `--pokedex-cream` — light-mode surface (`#16181f` in dark mode) |
+| Ink | `#18181b` | `--ink` — borders, offset shadows, body text (`#f3f4f6` in dark mode) |
 
-Type colours (fire, water, grass, …) are data encoding, defined as `--type-*` variables in the same `:root` block. Fonts: **Press Start 2P** for the logo, **Roboto** for body text (`src/views/partials/header.ejs`).
+Type colours (fire, water, grass, …) are data encoding, defined as `--type-*` variables in the same `:root` block. Fonts: **Press Start 2P** for the logo, **Space Grotesk** for UI copy, and **JetBrains Mono** for tabular numbers (`src/views/partials/header.ejs`).
 
 ## More documentation
 

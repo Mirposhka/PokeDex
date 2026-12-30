@@ -1,0 +1,112 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="battle-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <div class="list-actions">
+      <select id="battle-opponent" class="flavor-select" aria-label="Choose opponent">
+        <option value="random">Random Trainer</option>
+        <option value="brock">Gym: Brock (Rock)</option>
+        <option value="misty">Gym: Misty (Water)</option>
+        <option value="surge">Gym: Lt. Surge (Electric)</option>
+        <option value="erika">Gym: Erika (Grass)</option>
+        <option value="sabrina">Gym: Sabrina (Psychic)</option>
+        <option value="blaine">Gym: Blaine (Fire)</option>
+        <option value="lance">Elite: Lance (Dragon)</option>
+        <option value="cynthia">Champion: Cynthia</option>
+      </select>
+      <select id="battle-item" class="flavor-select" aria-label="Squad held item">
+        <option value="sitrus">Item: Sitrus Berry</option>
+        <option value="leftovers">Item: Leftovers</option>
+        <option value="life-orb">Item: Life Orb</option>
+        <option value="lum">Item: Lum Berry</option>
+        <option value="sash">Item: Focus Sash</option>
+        <option value="none">Item: None</option>
+      </select>
+      <button type="button" class="tool-btn" id="battle-sfx" aria-pressed="true">SFX: On</button>
+      <button type="button" class="tool-btn" id="battle-use-team">Use My Team</button>
+      <button type="button" class="page-btn" id="battle-new">Start Battle</button>
+    </div>
+  </div>
+
+  <section class="lab-panel battle-card" aria-labelledby="battle-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="battle-title">3v3 Mini Battle</h1>
+        <p class="lab-subtitle" id="battle-sub">Lv. 50 turn-based arena using real stats, level-up moves, STAB, and type matchups.</p>
+      </div>
+      <div class="battle-head-badges">
+        <span class="quiz-score mono" id="battle-record">W 0 · L 0</span>
+        <span class="bst-badge mono" id="battle-turn">Turn 1</span>
+      </div>
+    </div>
+
+    <div class="battle-arena" id="battle-arena">
+      <canvas id="battle-fx" class="battle-fx" aria-hidden="true"></canvas>
+      <div id="battle-popups" class="battle-popups" aria-hidden="true"></div>
+      <div id="battle-banner" class="battle-banner mono" aria-live="polite" hidden></div>
+      <div class="battle-side battle-foe">
+        <div class="battle-hud">
+          <div class="battle-hud-top">
+            <div class="battle-hud-id">
+              <strong id="foe-name">Loading…</strong>
+              <span id="foe-status" class="battle-status-row"></span>
+            </div>
+            <span class="battle-dots" id="foe-dots" aria-label="Opponent remaining Pokemon"></span>
+          </div>
+          <div class="battle-types" id="foe-types"></div>
+          <div class="stat-bar-container battle-hp-track">
+            <div class="battle-hp-trail" id="foe-hp-trail" style="width: 100%"></div>
+            <div class="stat-bar stat-high" id="foe-hp-bar" style="width: 100%"></div>
+          </div>
+          <span class="mono battle-hp-text" id="foe-hp-text">—</span>
+        </div>
+        <div class="battle-stage-slot">
+          <span class="battle-pad" aria-hidden="true"></span>
+          <img id="foe-img" class="battle-sprite" width="160" height="160" alt="">
+        </div>
+      </div>
+
+      <div class="battle-side battle-you">
+        <div class="battle-stage-slot">
+          <span class="battle-pad" aria-hidden="true"></span>
+          <img id="you-img" class="battle-sprite" width="160" height="160" alt="">
+        </div>
+        <div class="battle-hud">
+          <div class="battle-hud-top">
+            <div class="battle-hud-id">
+              <strong id="you-name">Loading…</strong>
+              <span id="you-status" class="battle-status-row"></span>
+            </div>
+            <span class="battle-dots" id="you-dots" aria-label="Your remaining Pokemon"></span>
+          </div>
+          <div class="battle-types" id="you-types"></div>
+          <div class="stat-bar-container battle-hp-track">
+            <div class="battle-hp-trail" id="you-hp-trail" style="width: 100%"></div>
+            <div class="stat-bar stat-high" id="you-hp-bar" style="width: 100%"></div>
+          </div>
+          <span class="mono battle-hp-text" id="you-hp-text">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="battle-controls">
+      <div>
+        <h2 class="battle-sec-title">Moves</h2>
+        <div class="battle-moves" id="battle-moves"></div>
+      </div>
+      <div>
+        <h2 class="battle-sec-title">Bench / Switch</h2>
+        <div class="battle-bench" id="battle-bench"></div>
+      </div>
+    </div>
+
+    <div class="battle-log" id="battle-log" aria-live="polite"></div>
+    <noscript><p class="quiz-intro">3v3 Mini Battle needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/battleFx.js" defer></script>
+<script src="/js/battle.js" defer></script>
+  </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<main class="main-content" id="natures-root">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <span class="bst-badge mono" id="nature-active">Nature: Jolly (+Speed / -Sp. Atk)</span>
+  </div>
+
+  <section class="lab-panel" aria-labelledby="natures-title">
+    <div class="lab-head">
+      <div>
+        <h1 class="lab-title" id="natures-title">Nature &amp; Stat Lab</h1>
+        <p class="lab-subtitle">Click any cell in the 5&times;5 chart to apply its +10% / &minus;10% nature modifier to the live IV/EV stat calculator below.</p>
+      </div>
+    </div>
+
+    <div class="matrix-scroll">
+      <table class="nature-table" id="nature-table">
+        <caption class="sr-only">25 Pokemon natures grouped by increased stat row and decreased stat column</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="matrix-corner mono">+STAT \ -STAT</th>
+            <th scope="col">−Attack</th>
+            <th scope="col">−Defense</th>
+            <th scope="col">−Sp. Atk</th>
+            <th scope="col">−Sp. Def</th>
+            <th scope="col">−Speed</th>
+          </tr>
+        </thead>
+        <tbody id="nature-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lab-panel" aria-labelledby="ev-title">
+    <div class="lab-head">
+      <div>
+        <h2 class="matrix-title" id="ev-title">IV / EV Stat Calculator</h2>
+        <p class="lab-subtitle" id="ev-mon-meta">Adjust Level, IVs (0–31), and EVs (0–252, max 510 total).</p>
+      </div>
+      <form id="ev-form" class="size-form">
+        <label for="ev-input" class="sr-only">Pokemon name or ID</label>
+        <input type="text" id="ev-input" list="pokemon-names" class="search-input size-input" value="garchomp" placeholder="Pokemon name or ID…">
+        <button type="submit" class="search-btn">Load</button>
+      </form>
+    </div>
+
+    <p class="size-error" id="ev-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="ev-toolbar">
+      <label class="ev-lv-wrap">
+        <span class="info-label">Level</span>
+        <input type="number" id="ev-level" class="search-input ev-lv-input mono" min="1" max="100" value="50">
+      </label>
+      <span class="bst-badge mono" id="ev-remaining">EVs Left: 510 / 510</span>
+      <div class="list-actions">
+        <button type="button" class="tool-btn" id="ev-preset-phys">252 Atk / 252 Spe</button>
+        <button type="button" class="tool-btn" id="ev-preset-spec">252 SpA / 252 Spe</button>
+        <button type="button" class="tool-btn" id="ev-preset-bulk">252 HP / 252 Def</button>
+        <button type="button" class="tool-btn" id="ev-preset-reset">Reset EVs</button>
+        <button type="button" class="page-btn" id="ev-copy-showdown">Copy Showdown Set</button>
+      </div>
+    </div>
+
+    <div class="ev-body">
+      <div class="ev-rows" id="ev-rows"></div>
+      <div class="ev-side" id="ev-side"></div>
+    </div>
+
+    <noscript><p class="quiz-intro">Nature &amp; Stat Lab needs JavaScript enabled.</p></noscript>
+  </section>
+</main>
+<script src="/js/natures.js" defer></script>
+  </div>
+</body>
+</html>

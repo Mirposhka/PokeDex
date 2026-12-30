@@ -1,75 +1,151 @@
 <%- include('partials/header') %>
 
+<% const activeGen = typeof selectedGen !== 'undefined' ? String(selectedGen) : ''; %>
+<% const activeRegion = typeof selectedRegion !== 'undefined' ? selectedRegion : ''; %>
+<% const regions = (typeof generations !== 'undefined' && generations && generations.length) ? generations : [
+  { id: 1, region: 'Kanto' }, { id: 2, region: 'Johto' }, { id: 3, region: 'Hoenn' },
+  { id: 4, region: 'Sinnoh' }, { id: 5, region: 'Unova' }, { id: 6, region: 'Kalos' },
+  { id: 7, region: 'Alola' }, { id: 8, region: 'Galar' }, { id: 9, region: 'Paldea' }
+]; %>
 <main class="main-content">
-  <h1 class="sr-only"><%= isSearchPage ? 'Search Pokemon' : selectedType ? `${selectedType.charAt(0).toUpperCase()}${selectedType.slice(1)}-type Pokemon` : 'Pokemon' %></h1>
+  <h1 class="sr-only"><%= isSearchPage ? 'Search Pokemon' : selectedType ? `${selectedType.charAt(0).toUpperCase()}${selectedType.slice(1)}-type Pokemon` : activeRegion ? `${activeRegion} Pokemon` : 'Pokemon' %></h1>
 
-  <div class="search-section">
-    <form action="/search" method="GET" class="search-form">
-      <div class="search-input-wrapper">
-        <label for="search-input" class="sr-only">Search Pokemon by name or ID</label>
-        <input
-          type="text"
-          id="search-input"
-          name="q"
-          placeholder="Search Pokemon by name or ID..."
-          value="<%= searchQuery %>"
-          class="search-input"
-        >
-        <button type="submit" class="search-btn" aria-label="Search">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.35-4.35"></path>
-          </svg>
+  <section class="toolbar" aria-label="Search and filters">
+    <div class="toolbar-top">
+      <form action="/search" method="GET" class="search-form" id="search-form">
+        <div class="search-input-wrapper">
+          <label for="search-input" class="sr-only">Search Pokemon by name or ID</label>
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input
+            type="text"
+            id="search-input"
+            name="q"
+            list="pokemon-names"
+            placeholder="Search name or #ID..."
+            value="<%= searchQuery %>"
+            class="search-input"
+          >
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="button" id="search-clear" class="search-clear-btn" aria-label="Clear search" hidden>&times;</button>
+          <button type="submit" class="search-btn">Search</button>
+        </div>
+      </form>
+
+      <div class="list-actions">
+        <label for="sort-select" class="sr-only">Sort Pokemon on this page</label>
+        <select id="sort-select" class="tool-btn sort-select" hidden>
+          <option value="id">Sort: #ID</option>
+          <option value="bst-desc">Sort: BST &darr;</option>
+          <option value="bst-asc">Sort: BST &uarr;</option>
+          <option value="name">Sort: A&ndash;Z</option>
+        </select>
+        <button type="button" id="random-btn" class="tool-btn" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/></svg>
+          <span>Random</span>
+        </button>
+        <button type="button" id="caught-filter-btn" class="tool-btn" aria-pressed="false" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <span>Caught</span>
+        </button>
+        <button type="button" id="fav-filter-btn" class="tool-btn" aria-pressed="false" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span>Favorites</span>
+        </button>
+        <button type="button" id="view-toggle" class="tool-btn" aria-pressed="false" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>List</span>
         </button>
       </div>
-    </form>
+    </div>
 
-    <div class="type-filter">
-      <span class="filter-label" id="type-filter-label">Filter by Type:</span>
-      <div class="type-buttons" role="group" aria-labelledby="type-filter-label">
-        <a href="/" class="type-btn <%= selectedType === '' ? 'active' : '' %>"<% if (selectedType === '') { %> aria-current="page"<% } %>>All</a>
-        <% types.forEach(type => { %>
-          <a href="/type/<%= type.name %>" class="type-btn type-<%= type.name %> <%= selectedType === type.name ? 'active' : '' %>"<% if (selectedType === type.name) { %> aria-current="page"<% } %>>
-            <%= type.displayName %>
+    <div class="type-filter region-filter">
+      <span class="filter-label" id="region-filter-label">Region</span>
+      <div class="region-buttons" role="group" aria-labelledby="region-filter-label">
+        <a href="/" class="type-btn <%= activeGen === '' && !selectedType && !searchQuery ? 'active' : '' %>"<% if (activeGen === '' && !selectedType && !searchQuery) { %> aria-current="page"<% } %>>All</a>
+        <% regions.forEach(reg => { %>
+          <a href="/gen/<%= reg.id %>" class="type-btn region-btn <%= activeGen === String(reg.id) ? 'active' : '' %>"<% if (activeGen === String(reg.id)) { %> aria-current="page"<% } %>>
+            <%= reg.region %>
           </a>
         <% }); %>
       </div>
     </div>
+
+    <div class="type-filter">
+      <span class="filter-label" id="type-filter-label">Type</span>
+      <div class="type-buttons" role="group" aria-labelledby="type-filter-label">
+        <a href="/" class="type-btn <%= selectedType === '' ? 'active' : '' %>"<% if (selectedType === '') { %> aria-current="page"<% } %>>All</a>
+        <% types.forEach(type => { %>
+          <a href="/type/<%= type.name %>" class="type-btn type-<%= type.name %> <%= selectedType === type.name ? 'active' : '' %>"<% if (selectedType === type.name) { %> aria-current="page"<% } %>>
+            <span class="type-dot" aria-hidden="true"></span><%= type.displayName %>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <div class="status-dock" id="status-dock">
+    <div id="caught-progress" class="dock-pill dock-caught" hidden></div>
+    <div id="recent-bar" class="dock-pill dock-recent" hidden></div>
+    <div id="team-bar" class="dock-pill dock-team" hidden></div>
+    <div id="compare-bar" class="dock-pill dock-compare" aria-live="polite" hidden></div>
   </div>
+  <div id="team-analysis" class="team-analysis" aria-live="polite" hidden></div>
 
   <% if (isSearchPage && !searchQuery) { %>
-    <div class="search-results-info">
+    <div class="search-results-info" id="search-info">
       <p>Enter a Pokemon name or ID to search.</p>
     </div>
   <% } else if (searchQuery) { %>
-    <div class="search-results-info">
+    <div class="search-results-info" id="search-info">
       <p>Found <%= totalCount %> <%= totalCount === 1 ? 'result' : 'results' %> for "<%= searchQuery %>"</p>
       <a href="/" class="clear-search">Clear search</a>
     </div>
-  <% } %>
-
-  <% if (selectedType) { %>
-    <div class="search-results-info">
+  <% } else if (selectedType) { %>
+    <div class="search-results-info" id="search-info">
       <p>Showing <%= totalCount %> <%= selectedType.charAt(0).toUpperCase() + selectedType.slice(1) %>-type Pokemon</p>
       <a href="/" class="clear-search">Show all</a>
     </div>
+  <% } else if (activeGen) { %>
+    <div class="search-results-info" id="search-info">
+      <p>Showing <%= totalCount %> <%= activeRegion %> (Gen <%= activeGen %>) Pokemon</p>
+      <a href="/" class="clear-search">Show all</a>
+    </div>
+  <% } else { %>
+    <div class="search-results-info" id="search-info" hidden></div>
   <% } %>
 
-  <div class="pokemon-grid">
+  <div id="request-status" class="request-status" role="alert" aria-live="assertive" hidden></div>
+
+  <div class="pokemon-grid" id="pokemon-grid" data-limit="<%= limit %>">
     <% if (pokemon && pokemon.length > 0) { %>
       <% pokemon.forEach(poke => { %>
-        <a href="/pokemon/<%= poke.name %>?back=<%= encodeURIComponent(currentUrl || '/') %>" class="pokemon-card type-<%= poke.types[0] %>">
-          <div class="pokemon-id">#<%= String(poke.id).padStart(3, '0') %></div>
+        <% const cardBst = (poke.stats || []).reduce((sum, s) => sum + Number(s.value || 0), 0); %>
+        <% const artSrc = poke.image || poke.sprite || ''; %>
+        <article class="pokemon-card type-<%= poke.types[0] %>" data-name="<%= poke.name %>" data-display="<%= poke.displayName %>" data-id="<%= poke.id %>" data-bst="<%= cardBst %>" data-art="<%= artSrc %>" data-shiny="<%= poke.shinySprite || '' %>" data-cry="<%= poke.cryUrl || '' %>"<% if (poke.types[1]) { %> style="--type-bg-2: var(--type-<%= poke.types[1] %>)"<% } %>>
+          <div class="card-head">
+            <span class="card-badges"></span>
+            <div class="card-head-right">
+              <% if (cardBst > 0) { %><span class="card-bst mono" title="Base Stat Total">BST <%= cardBst %></span><% } %>
+              <span class="pokemon-id">#<%= String(poke.id).padStart(3, '0') %></span>
+            </div>
+          </div>
           <div class="pokemon-image">
-            <img src="<%= poke.image || poke.sprite %>" alt="<%= poke.displayName %>" width="140" height="140" loading="lazy">
+            <img src="<%= artSrc %>" alt="<%= poke.displayName %>" width="140" height="140" loading="lazy">
           </div>
-          <h2 class="pokemon-name"><%= poke.displayName %></h2>
-          <div class="pokemon-types">
-            <% poke.types.forEach(type => { %>
-              <span class="type-badge type-<%= type %>"><%= type %></span>
-            <% }); %>
+          <div class="card-quick-actions" hidden></div>
+          <div class="card-meta">
+            <h2 class="pokemon-name">
+              <a href="/pokemon/<%= poke.name %>?back=<%= encodeURIComponent(currentUrl || '/') %>" class="card-primary-link"><%= poke.displayName %></a>
+            </h2>
+            <div class="pokemon-types">
+              <% poke.types.forEach(type => { %>
+                <span class="type-badge type-<%= type %>"><%= type %></span>
+              <% }); %>
+            </div>
           </div>
-        </a>
+        </article>
       <% }); %>
     <% } else { %>
       <div class="no-results">
@@ -82,23 +158,47 @@
   </div>
 
   <% if (totalPages > 1) { %>
-    <% const pageUrl = (p) => selectedType ? `/type/${encodeURIComponent(selectedType)}?page=${p}&limit=${limit}` : searchQuery ? `/search?q=${encodeURIComponent(searchQuery)}&page=${p}&limit=${limit}` : `/?page=${p}&limit=${limit}`; %>
-    <div class="pagination">
+    <% const pageUrl = (p) => activeGen ? `/gen/${encodeURIComponent(activeGen)}?page=${p}&limit=${limit}` : selectedType ? `/type/${encodeURIComponent(selectedType)}?page=${p}&limit=${limit}` : searchQuery ? `/search?q=${encodeURIComponent(searchQuery)}&page=${p}&limit=${limit}` : `/?page=${p}&limit=${limit}`; %>
+    <div class="pagination" id="pagination" data-current-page="<%= currentPage %>" data-total-pages="<%= totalPages %>" data-mode="<%= activeGen ? 'gen' : selectedType ? 'type' : searchQuery ? 'search' : 'all' %>" data-type="<%= selectedType %>" data-gen="<%= activeGen %>" data-query="<%= searchQuery %>">
       <% if (hasPrevPage) { %>
-        <a href="<%= pageUrl(currentPage - 1) %>" class="page-btn">
-          &laquo; Previous
-        </a>
+        <a href="<%= pageUrl(currentPage - 1) %>" class="page-btn">&laquo; Previous</a>
       <% } %>
-
       <span class="page-info">Page <%= currentPage %> of <%= totalPages %></span>
-
       <% if (hasNextPage) { %>
-        <a href="<%= pageUrl(currentPage + 1) %>" class="page-btn">
-          Next &raquo;
-        </a>
+        <a href="<%= pageUrl(currentPage + 1) %>" class="page-btn">Next page &raquo;</a>
       <% } %>
     </div>
   <% } %>
-</main>
 
-<%- include('partials/footer') %>
+  <button type="button" id="back-top" class="back-top-btn" aria-label="Back to top" hidden>&uarr;</button>
+
+  <dialog id="quick-view" class="quick-view" aria-labelledby="qv-name">
+    <div class="quick-view-content">
+      <div class="quick-view-topbar">
+        <div class="qv-nav">
+          <button type="button" class="qv-nav-btn" id="qv-prev" aria-label="Previous Pokemon in list" hidden>&larr;</button>
+          <button type="button" class="qv-nav-btn" id="qv-next" aria-label="Next Pokemon in list" hidden>&rarr;</button>
+        </div>
+        <button type="button" class="quick-view-close" id="quick-view-close" aria-label="Close quick view">&times;</button>
+      </div>
+      <p class="quick-view-loading" id="qv-loading">Loading…</p>
+      <div id="qv-body" hidden></div>
+      <div class="qv-footer">
+        <a class="page-btn qv-full-link" id="qv-full" href="#" hidden>Open full entry &rarr;</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="compare-dialog" class="quick-view compare-dialog" aria-labelledby="compare-title">
+    <div class="quick-view-content">
+      <div class="quick-view-topbar">
+        <h2 id="compare-title">Compare Pokemon</h2>
+        <button type="button" class="quick-view-close" id="compare-close" aria-label="Close comparison">&times;</button>
+      </div>
+      <div id="compare-content"></div>
+    </div>
+  </dialog>
+</main>
+  </div>
+</body>
+</html>

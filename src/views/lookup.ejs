@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+
+<main class="main-content">
+  <div class="detail-topbar">
+    <a href="/" class="tool-btn">&larr; Back to Pokedex</a>
+    <span class="bst-badge mono"><%= entry.kind.toUpperCase() %><%= entry.generation ? ` · ${entry.generation}` : '' %></span>
+  </div>
+
+  <article class="lab-panel lookup-card">
+    <div class="lookup-head">
+      <% if (entry.image) { %>
+        <img src="<%= entry.image %>" alt="<%= entry.displayName %>" width="48" height="48" class="lookup-item-img">
+      <% } %>
+      <h1 class="lab-title"><%= entry.displayName %></h1>
+      <% if (entry.type) { %>
+        <a href="/type/<%= entry.type %>" class="type-badge type-<%= entry.type %>"><%= entry.type %></a>
+      <% } %>
+    </div>
+
+    <p class="lookup-short"><%= entry.shortEffect %></p>
+    <% if (entry.effect && entry.effect !== entry.shortEffect) { %>
+      <p class="lookup-effect"><%= entry.effect %></p>
+    <% } %>
+
+    <% if (entry.meta && entry.meta.length) { %>
+      <div class="pokemon-info-grid lookup-meta">
+        <% entry.meta.forEach(item => { %>
+          <div class="info-item">
+            <span class="info-label"><%= item.label %></span>
+            <span class="info-value mono"><%= item.value %></span>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <% if (entry.pokemon && entry.pokemon.length) { %>
+      <section class="lookup-pokemon">
+        <div class="section-head">
+          <h2><%= entry.kind === 'ability' ? 'Pokemon with this ability' : entry.kind === 'move' ? 'Pokemon that learn this move' : entry.kind === 'item' ? 'Wild Pokemon holding this item' : `Pokemon in this ${entry.kind}` %> <span class="mono">(<%= entry.pokemon.length %>)</span></h2>
+          <% if (entry.pokemon.length > 8) { %>
+            <label for="lookup-filter" class="sr-only">Filter Pokemon</label>
+            <input type="text" id="lookup-filter" class="search-input moves-filter" placeholder="Filter Pokemon…" hidden>
+          <% } %>
+        </div>
+        <div class="moves-list" id="lookup-pokemon-list">
+          <% entry.pokemon.forEach(p => { %>
+            <a href="/pokemon/<%= encodeURIComponent(p.name) %>" class="move-chip lookup-link" data-mon="<%= p.displayName.toLowerCase() %>">
+              <%= p.displayName %><% if (p.note) { %> <span class="lookup-note mono"><%= p.note %></span><% } %>
+            </a>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+  </article>
+</main>
+  </div>
+</body>
+</html>
