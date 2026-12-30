@@ -1,132 +1,137 @@
 import axios from 'axios';
 import { config } from '../config/index.js';
 
-// Get the base URL from config
 const { baseUrl: BASE_URL } = config.pokeapi;
-
-// Upstream requests fail fast instead of hanging the page forever
 const REQUEST_TIMEOUT_MS = 5000;
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const NEGATIVE_TTL_MS = 60 * 1000;
+const MAX_CACHE_ENTRIES = 500;
 
-// Tag upstream failures so controllers can answer 503 without leaking internals
+// ponytail: in-memory TTL cache per process; move to Redis only if horizontally scaled
+const cache = new Map();
+
+export const clearCache = () => cache.clear();
+
+const cached = async (key, loader) => {
+  const hit = cache.get(key);
+  if (hit && hit.expiresAt > Date.now()) {
+    return hit.value;
+  }
+  const value = await loader();
+  if (value !== undefined) {
+    if (cache.size >= MAX_CACHE_ENTRIES) {
+      cache.delete(cache.keys().next().value);
+    }
+    const ttl = value === null ? NEGATIVE_TTL_MS : CACHE_TTL_MS;
+    cache.set(key, { value, expiresAt: Date.now() + ttl });
+  }
+  return value;
+};
+
 const upstreamError = (context, error) => {
   const wrapped = new Error(`${context}: ${error.message}`);
   wrapped.status = 503;
   return wrapped;
 };
 
-/**
- * Fetch a paginated list of all Pokemon
- * @param {number} limit - Number of Pokemon to fetch
- * @param {number} offset - Starting position
- * @returns {Promise<Object>} - List of Pokemon with count
- */
-export const getAllPokemon = async (limit = 20, offset = 0) => {
-  try {
-    const response = await axios.get(`${BASE_URL}/pokemon`, {
-      params: { limit, offset },
-      timeout: REQUEST_TIMEOUT_MS
-    });
-    return response.data;
-  } catch (error) {
-    throw upstreamError('Failed to fetch Pokemon list', error);
-  }
-};
-
-/**
- * Fetch a single Pokemon by name or ID
- * @param {string|number} nameOrId - Pokemon name or ID
- * @returns {Promise<Object|null>} - Pokemon data or null if not found
- */
-export const getPokemonByNameOrId = async (nameOrId) => {
-  try {
-    const response = await axios.get(`${BASE_URL}/pokemon/${nameOrId.toString().toLowerCase()}`, {
-      timeout: REQUEST_TIMEOUT_MS
-    });
-    return response.data;
-  } catch (error) {
-    // Return null for 404 (not found) instead of throwing
-    if (error.response && error.response.status === 404) {
-      return null;
+const fetchNamedResource = (endpoint, name, label) => {
+  const slug = name.toString().toLowerCase();
+  return cached(`${endpoint}:${slug}`, async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/${endpoint}/${slug}`, {
+        timeout: REQUEST_TIMEOUT_MS
+      });
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.status === 404) {
+        return null;
+      }
+      throw upstreamError(`Failed to fetch ${label}`, error);
     }
-    throw upstreamError('Failed to fetch Pokemon', error);
-  }
+  });
 };
 
-/**
- * Fetch Pokemon species data (for descriptions)
- * @param {string|number} nameOrId - Pokemon name or ID
- * @returns {Promise<Object|null>} - Species data or null if not found
- */
-export const getPokemonSpecies = async (nameOrId) => {
-  try {
-    const response = await axios.get(
-      `${BASE_URL}/pokemon-species/${nameOrId.toString().toLowerCase()}`,
-      { timeout: REQUEST_TIMEOUT_MS }
-    );
-    return response.data;
-  } catch (error) {
-    if (error.response && error.response.status === 404) {
-      return null;
+export const getAllPokemon = (limit = config.pagination.defaultLimit, offset = 0) =>
+  cached(`pokemon-list:${limit}:${offset}`, async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/pokemon`, {
+        params: { limit, offset },
+        timeout: REQUEST_TIMEOUT_MS
+      });
+      return response.data;
+    } catch (error) {
+      throw upstreamError('Failed to fetch Pokemon list', error);
     }
-    throw upstreamError('Failed to fetch Pokemon species', error);
-  }
-};
+  });
 
-/**
- * Search Pokemon by name
- * @param {string} query - Search query
- * @param {number} limit - Maximum results to search through
- * @returns {Promise<Object>} - Filtered Pokemon list
- */
+export const getPokemonByNameOrId = (nameOrId) =>
+  fetchNamedResource('pokemon', nameOrId, 'Pokemon');
+
+export const getPokemonSpecies = (nameOrId) =>
+  fetchNamedResource('pokemon-species', nameOrId, 'Pokemon species');
+
 export const searchPokemon = async (query, limit = config.pagination.maxSearchLimit) => {
-  // shortcut: local partial search scans only the first maxSearchLimit names (10,000); raise MAX_SEARCH_LIMIT if the dex outgrows that
+  // shortcut: local partial search scans only the first maxSearchLimit names (10,000)
   try {
-    // Fetch all Pokemon up to the limit
-    const response = await axios.get(`${BASE_URL}/pokemon`, {
-      params: { limit, offset: 0 },
-      timeout: REQUEST_TIMEOUT_MS
+    const data = await cached(`pokemon-list:${limit}:0`, async () => {
+      const response = await axios.get(`${BASE_URL}/pokemon`, {
+        params: { limit, offset: 0 },
+        timeout: REQUEST_TIMEOUT_MS
+      });
+      return response.data;
     });
-
-    // Filter by name locally
-    const allPokemon = response.data.results;
-    const filtered = allPokemon.filter((pokemon) =>
+    const filtered = data.results.filter((pokemon) =>
       pokemon.name.toLowerCase().includes(query.toLowerCase())
     );
-
-    return {
-      count: filtered.length,
-      results: filtered
-    };
+    return { count: filtered.length, results: filtered };
   } catch (error) {
     throw upstreamError('Failed to search Pokemon', error);
   }
 };
 
-/**
- * Fetch all Pokemon types
- * @returns {Promise<Array>} - List of types
- */
-export const getPokemonTypes = async () => {
+export const getEvolutionChain = (url) =>
+  cached(`evo:${url}`, async () => {
+    try {
+      const response = await axios.get(url, { timeout: REQUEST_TIMEOUT_MS });
+      return response.data;
+    } catch (error) {
+      throw upstreamError('Failed to fetch evolution chain', error);
+    }
+  });
+
+const getTypeData = (typeName) => {
+  const slug = typeName.toString().toLowerCase();
+  return cached(`type:${slug}`, async () => {
+    const response = await axios.get(`${BASE_URL}/type/${slug}`, {
+      timeout: REQUEST_TIMEOUT_MS
+    });
+    return response.data;
+  });
+};
+
+export const getTypeRelations = async (typeName) => {
   try {
-    const response = await axios.get(`${BASE_URL}/type`, { timeout: REQUEST_TIMEOUT_MS });
-    return response.data.results;
+    const data = await getTypeData(typeName);
+    return data.damage_relations;
   } catch (error) {
-    throw upstreamError('Failed to fetch Pokemon types', error);
+    throw upstreamError('Failed to fetch type relations', error);
   }
 };
 
-/**
- * Fetch all Pokemon of a specific type
- * @param {string} typeName - Type name (e.g., "electric")
- * @returns {Promise<Array|null>} - List of Pokemon or null if type not found
- */
+export const getPokemonTypes = () =>
+  cached('types:all', async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/type`, { timeout: REQUEST_TIMEOUT_MS });
+      return response.data.results;
+    } catch (error) {
+      throw upstreamError('Failed to fetch Pokemon types', error);
+    }
+  });
+
 export const getPokemonByType = async (typeName) => {
   try {
-    const response = await axios.get(`${BASE_URL}/type/${typeName.toLowerCase()}`, {
-      timeout: REQUEST_TIMEOUT_MS
-    });
-    // Extract just the Pokemon info from the nested structure
-    return response.data.pokemon.map((p) => p.pokemon);
+    const data = await getTypeData(typeName);
+    return data.pokemon.map((p) => p.pokemon);
   } catch (error) {
     if (error.response && error.response.status === 404) {
       return null;
@@ -134,3 +139,87 @@ export const getPokemonByType = async (typeName) => {
     throw upstreamError('Failed to fetch Pokemon by type', error);
   }
 };
+
+export const getGenerations = () =>
+  cached('generations:all', async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/generation`, { timeout: REQUEST_TIMEOUT_MS });
+      return response.data.results;
+    } catch (error) {
+      throw upstreamError('Failed to fetch Pokemon generations', error);
+    }
+  });
+
+export const getGenerationById = (idOrName) =>
+  fetchNamedResource('generation', idOrName, 'Pokemon generation');
+
+export const getAbilityByName = (name) => fetchNamedResource('ability', name, 'ability');
+
+export const getMoveByName = (name) => fetchNamedResource('move', name, 'move');
+
+export const getPokemonByColor = (name) => fetchNamedResource('pokemon-color', name, 'color');
+
+export const getPokemonByHabitat = (name) => fetchNamedResource('pokemon-habitat', name, 'habitat');
+
+export const getEggGroupByName = (name) => fetchNamedResource('egg-group', name, 'egg group');
+
+export const getItemByName = (name) => fetchNamedResource('item', name, 'item');
+
+export const getSpeciesCount = () =>
+  cached('species:count', async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/pokemon-species`, {
+        params: { limit: 1, offset: 0 },
+        timeout: REQUEST_TIMEOUT_MS
+      });
+      return response.data.count;
+    } catch (error) {
+      throw upstreamError('Failed to fetch species count', error);
+    }
+  });
+
+export const getPokemonEncounters = (id) =>
+  cached(`encounters:${id}`, async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/pokemon/${id}/encounters`, {
+        timeout: REQUEST_TIMEOUT_MS
+      });
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      if (error.response && error.response.status === 404) {
+        return [];
+      }
+      throw upstreamError('Failed to fetch Pokemon encounters', error);
+    }
+  });
+
+const getResourceList = (endpoint, limit = 1000, offset = 0) =>
+  cached(`list:${endpoint}:${limit}:${offset}`, async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/${endpoint}`, {
+        params: { limit, offset },
+        timeout: REQUEST_TIMEOUT_MS
+      });
+      return response.data;
+    } catch (error) {
+      throw upstreamError(`Failed to fetch ${endpoint} list`, error);
+    }
+  });
+
+export const getMoveList = (limit = 1000, offset = 0) => getResourceList('move', limit, offset);
+
+export const getItemList = (limit = 1000, offset = 0) => getResourceList('item', limit, offset);
+
+export const getAbilityList = (limit = 500, offset = 0) =>
+  getResourceList('ability', limit, offset);
+
+export const getBerryList = (limit = 100, offset = 0) => getResourceList('berry', limit, offset);
+
+export const getBerryByName = (name) => fetchNamedResource('berry', name, 'berry');
+
+export const getRegionById = (idOrName) => fetchNamedResource('region', idOrName, 'region');
+
+export const getLocationByName = (name) => fetchNamedResource('location', name, 'location');
+
+export const getLocationAreaByName = (name) =>
+  fetchNamedResource('location-area', name, 'location area');

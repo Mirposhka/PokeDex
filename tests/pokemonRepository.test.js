@@ -16,6 +16,7 @@ const { config } = await import('../src/config/index.js');
 describe('Pokemon Repository', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    pokemonRepository.clearCache();
   });
 
   describe('getAllPokemon', () => {
@@ -34,7 +35,7 @@ describe('Pokemon Repository', () => {
       const result = await pokemonRepository.getAllPokemon();
 
       expect(mockAxios.get).toHaveBeenCalledWith('https://pokeapi.co/api/v2/pokemon', {
-        params: { limit: 20, offset: 0 },
+        params: { limit: 12, offset: 0 },
         timeout: 5000
       });
       expect(result).toEqual(mockResponse.data);
@@ -222,6 +223,125 @@ describe('Pokemon Repository', () => {
       const result = await pokemonRepository.getPokemonByType('nonexistent');
 
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getEvolutionChain', () => {
+    it('should fetch the chain by absolute URL', async () => {
+      const url = 'https://pokeapi.co/api/v2/evolution-chain/10/';
+      mockAxios.get.mockResolvedValue({ data: { chain: { species: { name: 'pichu' } } } });
+
+      const result = await pokemonRepository.getEvolutionChain(url);
+
+      expect(mockAxios.get).toHaveBeenCalledWith(url, { timeout: 5000 });
+      expect(result.chain.species.name).toBe('pichu');
+    });
+  });
+
+  describe('getTypeRelations', () => {
+    it('should return damage relations for a type', async () => {
+      const relations = {
+        double_damage_from: [{ name: 'water' }],
+        half_damage_from: [],
+        no_damage_from: []
+      };
+      mockAxios.get.mockResolvedValue({ data: { damage_relations: relations } });
+
+      const result = await pokemonRepository.getTypeRelations('electric');
+
+      expect(mockAxios.get).toHaveBeenCalledWith('https://pokeapi.co/api/v2/type/electric', {
+        timeout: 5000
+      });
+      expect(result).toEqual(relations);
+    });
+  });
+
+  describe('getGenerations', () => {
+    it('should fetch generation list', async () => {
+      const results = [{ name: 'generation-i', url: 'https://pokeapi.co/api/v2/generation/1/' }];
+      mockAxios.get.mockResolvedValue({ data: { results } });
+
+      const data = await pokemonRepository.getGenerations();
+
+      expect(mockAxios.get).toHaveBeenCalledWith('https://pokeapi.co/api/v2/generation', {
+        timeout: 5000
+      });
+      expect(data).toEqual(results);
+    });
+  });
+
+  describe('getGenerationById', () => {
+    it('should fetch generation details and return null for 404', async () => {
+      const payload = { id: 1, name: 'generation-i', pokemon_species: [] };
+      mockAxios.get.mockResolvedValueOnce({ data: payload });
+      expect(await pokemonRepository.getGenerationById(1)).toEqual(payload);
+
+      mockAxios.get.mockRejectedValueOnce({ response: { status: 404 } });
+      expect(await pokemonRepository.getGenerationById(99)).toBeNull();
+    });
+  });
+
+  describe('getAbilityByName and getMoveByName', () => {
+    it('should fetch ability and move data and return null on 404', async () => {
+      mockAxios.get.mockResolvedValueOnce({ data: { name: 'static' } });
+      expect(await pokemonRepository.getAbilityByName('static')).toEqual({ name: 'static' });
+
+      mockAxios.get.mockRejectedValueOnce({ response: { status: 404 } });
+      expect(await pokemonRepository.getMoveByName('missing-move')).toBeNull();
+    });
+
+    it('should fetch color and habitat groups', async () => {
+      mockAxios.get.mockResolvedValueOnce({ data: { name: 'red' } });
+      expect(await pokemonRepository.getPokemonByColor('red')).toEqual({ name: 'red' });
+
+      mockAxios.get.mockResolvedValueOnce({ data: { name: 'forest' } });
+      expect(await pokemonRepository.getPokemonByHabitat('forest')).toEqual({ name: 'forest' });
+
+      mockAxios.get.mockResolvedValueOnce({ data: { name: 'fairy' } });
+      expect(await pokemonRepository.getEggGroupByName('fairy')).toEqual({ name: 'fairy' });
+    });
+
+    it('should serve repeated fetches from TTL cache until cleared', async () => {
+      mockAxios.get.mockResolvedValue({ data: { id: 25, name: 'pikachu' } });
+
+      const first = await pokemonRepository.getPokemonByNameOrId('pikachu');
+      const second = await pokemonRepository.getPokemonByNameOrId('pikachu');
+
+      expect(first).toEqual(second);
+      expect(mockAxios.get).toHaveBeenCalledTimes(1);
+
+      pokemonRepository.clearCache();
+      await pokemonRepository.getPokemonByNameOrId('pikachu');
+      expect(mockAxios.get).toHaveBeenCalledTimes(2);
+    });
+
+    it('should negatively cache 404 lookups and fetch species count', async () => {
+      mockAxios.get.mockRejectedValue({ response: { status: 404 } });
+      expect(await pokemonRepository.getPokemonByNameOrId('missingno')).toBeNull();
+      expect(await pokemonRepository.getPokemonByNameOrId('missingno')).toBeNull();
+      expect(mockAxios.get).toHaveBeenCalledTimes(1);
+
+      mockAxios.get.mockResolvedValueOnce({ data: { count: 1025 } });
+      expect(await pokemonRepository.getSpeciesCount()).toBe(1025);
+
+      mockAxios.get.mockResolvedValueOnce({ data: { name: 'thunder-stone' } });
+      expect(await pokemonRepository.getItemByName('thunder-stone')).toEqual({
+        name: 'thunder-stone'
+      });
+
+      mockAxios.get.mockResolvedValueOnce({
+        data: [{ location_area: { name: 'viridian-forest' } }]
+      });
+      expect(await pokemonRepository.getPokemonEncounters(25)).toHaveLength(1);
+
+      mockAxios.get.mockResolvedValueOnce({ data: { count: 1, results: [{ name: 'tackle' }] } });
+      expect((await pokemonRepository.getMoveList(10, 0)).results[0].name).toBe('tackle');
+
+      mockAxios.get.mockResolvedValueOnce({ data: { name: 'cheri' } });
+      expect((await pokemonRepository.getBerryByName('cheri')).name).toBe('cheri');
+
+      mockAxios.get.mockResolvedValueOnce({ data: { id: 1, name: 'kanto', locations: [] } });
+      expect((await pokemonRepository.getRegionById(1)).name).toBe('kanto');
     });
   });
 
